@@ -178,5 +178,5 @@ function drawSky() {
     'Waning crescent',
   ])[Math.round(phase * 8) % 8]
   $('#moon').textContent =
-    name + ' · ' + t('照亮约 ', '`') + Math.round(50 - 50 * cos(phase * 2 * Math.PI)) + '%'
+    name + ' · ' + t('照亮约 ', '≈ ') + Math.round(50 - 50 * cos(phase * 2 * Math.PI)) + '%'
 }

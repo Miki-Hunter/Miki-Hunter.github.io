@@ -1,0 +1,31 @@
+{
+  "name": "fly2sun-guestbook",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-03-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": {
+    "enabled": false
+  },
+  "routes": [
+    {
+      "pattern": "fly2sun.eu.org/api/guestbook/*",
+      "zone_name": "fly2sun.eu.org"
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "fly2sun-guestbook",
+      "database_id": "f4156fc3-589a-4274-96f0-239f53657166"
+    }
+  ],
+  "triggers": {
+    "crons": [
+      "17 * * * *"
+    ]
+  },
+  "vars": {
+    "SITE_KEY": "0x4AAAAAAG6sgkcsB3UV1bjD"
+  }
+}

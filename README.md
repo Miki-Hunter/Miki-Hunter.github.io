@@ -1,8 +1,8 @@
 # Fly2Sun · 奔赴星海
 
-[fly2sun.eu.org](https://fly2sun.eu.org/) · 中文 / English · 内容核对至 2026-12-21
+[fly2sun.eu.org](https://fly2sun.eu.org/) · 中文 / English / 日本語 / 한국어 / Français / Español / Deutsch · 内容核对至 2026-12-21
 
-面向公众的双语静态天文站。首页可切换四幅场景，播放由 Web Audio 实时合成的环境音。音乐默认关闭，离开首页停止。访客可用方向键切换场景，按 `/` 搜索，按 Esc 关闭弹窗。语言和图鉴收藏只写入当前浏览器的 localStorage。
+面向公众的多语言天文站。首页可切换四幅场景，播放由 Web Audio 实时合成的环境音。音乐默认关闭，离开首页停止。访客可用方向键切换场景，按 `/` 搜索，按 Esc 关闭弹窗。语言和图鉴收藏只写入当前浏览器的 localStorage。
 
 - [宇宙漫游](https://fly2sun.eu.org/#trip) 按回望时间探索十站，间距不按比例。
 - [天体图鉴](https://fly2sun.eu.org/#atlas) 收录 30 个天体或区域，包含行星半径对照和[创生之柱双波段对比](https://fly2sun.eu.org/#object/heic1501a/compare)。
@@ -10,9 +10,11 @@
 - [探索历程](https://fly2sun.eu.org/#history) 提供任务与发现选编和原始出处。
 - [观星指南](https://fly2sun.eu.org/#sky) 提供 20 座城市的全天亮星图、月相估算和季节观测建议。
 
+- [星际留言板](https://fly2sun.eu.org/#guest) 与全球星光地图，见 [审核、限额与部署说明](worker/README.md)。
+
 ## 运行与发布
 
-直接打开 `index.html` 即可离线浏览。也可以在项目目录运行 `python -m http.server 3000 --bind 127.0.0.1`，访问 [localhost](http://127.0.0.1:3000/)。Windows 可双击 `start-preview.bat`。所有运行资源都在本地，使用 HTML、CSS、原生 JavaScript 和 WebP，无需 npm 或构建步骤。外部资料链接需要联网。
+直接打开 `index.html` 即可离线浏览。也可以在项目目录运行 `python -m http.server 3000 --bind 127.0.0.1`，访问 [localhost](http://127.0.0.1:3000/)。Windows 可双击 `start-preview.bat`。天文读物和星图资源都在本地，使用 HTML、CSS、原生 JavaScript 和 WebP，无需 npm 或构建步骤。外部资料和留言板需要联网。新增五种语言采用精读短版，图鉴和课堂可展开英文全文。使用右上角选择器切换，链接可加 ?lang=de 等语言参数。
 
 GitHub Pages 使用 main 分支根目录。保留 `CNAME` 与 `.nojekyll`。提交前执行 `node tests/content.cjs` 检查双语字段、图片、星表与域名，随后预览手机和桌面两种布局。推送后等待 Pages 部署，检查自定义域名。旧版 pages 下的 HTML 文件负责跳转，请保留已发布的地址。
 

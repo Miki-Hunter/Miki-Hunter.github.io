@@ -1,0 +1,37 @@
+# 星际留言板维护
+
+[公开页面](https://fly2sun.eu.org/#guest) 使用同域 /api/guestbook/*。GitHub Pages 管理前端，Cloudflare Worker 和 D1 独立发布，均名为 fly2sun-guestbook。静态预览不写生产库。
+
+## 审核
+
+在完成部署的 Windows 账号下双击根目录 moderate.bat。只在私人环境打开窗口，它会显示访客提交时的 IP。不要分享窗口截图。令牌通过 Windows DPAPI 加密保存在该用户的 LocalAppData/Fly2Sun 目录，仓库不包含密钥。封禁按提交 IP 匹配，共享网络可能影响其他用户。
+
+| 命令 | 作用 |
+|---|---|
+| p 或 v | 待审核或已公开列表。按回车刷新 |
+| n | 下一页 |
+| a 12 | 公开编号 12 |
+| d 12 | 删除编号 12 及关联回复、点赞，需输入 YES 确认 |
+| b 12 | 删除并封禁对应 IP 七天。仅在提交后七天内可操作，需输入 YES |
+| q | 退出 |
+
+发布和删除后公开缓存可能保留 45 秒。访客可选择展示 IP 所属国家或地区，默认关闭。仅依据 Cloudflare 提供的国家或地区代码，地图使用地区参考点，网络出口与实际所在地可能不同。公开 API 不返回 IP、其片段或管理用标识。
+
+## 限制与保留
+
+- 昵称最多 24、正文最多 280 个 UTF-16 码元。每个 IP 60 秒内 1 条，滚动 24 小时内最多 3 条。最多 10 条直接回复，每条留言最多 64 个点赞。点赞用逐条派生的标识去重，随原帖删除。
+- 记录容量上限 5000 条（含待审和回复）。达到上限暂停新增，需管理员清理。未审核超过 30 天的记录自动清除。正常运转时每小时第 17 分钟清除已满七天的加密 IP 和关联标识，七天后管理接口立即隐藏 IP。D1 服务自身的恢复窗口和平台日志另计。
+- UTC 每日未命中缓存的读取最多 7500 次，通过验证的投稿尝试 200 次，点赞尝试 1200 次，授权管理操作 750 次。超限返回 429。公开列表每页 12 条，缓存 45 秒，地区计数采用触发器维护。上述是应用操作预算，并非 Cloudflare 实际计费行数。失败请求、索引、删除级联、清理和账户内其他项目也会消耗额度。
+- 在 Cloudflare 控制台 D1 → fly2sun-guestbook 查看行读写和存储。保持 Workers Free，不要为这个站点自动升级付费方案。检查 [D1 价格与账户上限](https://developers.cloudflare.com/d1/platform/pricing/) 和 [单库限制](https://developers.cloudflare.com/d1/platform/limits/)。
+- Turnstile 仅在留言板加载。前端提交的令牌经服务端 Siteverify 校验主机名和 action。管理员访问仅接受 Worker Secret 认证。
+
+## 发布
+
+运行 node tests/guest.mjs（Node 24，内存 SQLite 和模拟的 Siteverify），node tests/content.cjs 和 node tests/languages.cjs。初次建库用 schema.sql，已有库修改结构前先备份和编写迁移。生产配置位于 worker/wrangler.jsonc，含公开站点键和资源标识。GitHub 不会自动部署 Worker。更新代码可在项目根目录运行 wrangler deploy --config worker/wrangler.jsonc。密钥必须使用 Worker Secrets 管理，不要写进配置、网页、命令参数或 Git。
+
+- TURNSTILE_SECRET 与公开站点键配对。
+- ADMIN_KEY 是随机管理凭据，轮换时同步更新本机加密文件。
+- IP_KEY 是 32 字节随机密钥的 Base64，供 AES-GCM 加密。不要直接替换仍在使用的密钥，需先迁移或等待旧 IP 过期。
+- PEPPER 用于生成防滥用的 HMAC 标识，变更将使旧的去重和封禁标识失效。
+
+地图底图根据 [Natural Earth](https://www.naturalearthdata.com/) 经 [world-atlas](https://github.com/topojson/world-atlas) 生成。js/regions.js 根据 [mledoze/countries](https://github.com/mledoze/countries) 转换到地图坐标，采用 ODbL 1.0，许可见 licenses。

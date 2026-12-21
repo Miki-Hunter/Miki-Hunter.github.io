@@ -15,12 +15,14 @@ const save = (k, v) => {
     return false
   }
 }
-let en = get('fly.lang') === 'en',
+const preferred = new URLSearchParams(location.search).get('lang') || get('fly.lang') || 'zh'
+lang = Object.keys(languages).includes(preferred) ? preferred : 'zh'
+let en = lang !== 'zh',
   slide = 0,
   stop = 0,
   route = '',
   saved = new Set((get('fly.saved') || '').split(',').filter(Boolean))
-const t = (a, b) => (en ? b : a),
+const t = (a, b) => (en ? localize(b) : a),
   pad = (n) => String(n).padStart(2, '0')
 const nav = {
   home: ['首页', 'Home'],
@@ -29,6 +31,7 @@ const nav = {
   learn: ['天文课堂', 'Learn'],
   history: ['探索历程', 'Milestones'],
   sky: ['观星指南', 'Night sky'],
+  guest: ['留言板', 'Guestbook'],
 }
 const paths = {
   search: 'M20.5 20.5 16 16M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0',
@@ -59,14 +62,18 @@ const jump = (url, title, cls = 'link') => `<a class="${cls}" href="#${url}">${t
 const section = (cn, eng, url) =>
   `<div class="sectionHead"><h2>${icon('star', 25)}${t(cn, eng)}${en ? '' : `<small>${eng}</small>`}</h2>${jump(url, t('查看全部', 'View all'))}</div>`
 const title = (cn, eng, desc) =>
-  `<div class="title"><div class="kicker">${icon('star', 18)}${en ? 'FLY2SUN' : eng}</div><h1>${t(cn, eng)}</h1><p>${desc}</p></div>`
+  `<div class="title"><div class="kicker">${icon('star', 18)}${en || cn === eng ? 'FLY2SUN' : eng}</div><h1>${t(cn, eng)}</h1><p>${desc}</p></div>`
 function chromeUI() {
-  document.documentElement.lang = t('zh-CN', 'en')
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang
   const navItems = Object.entries(nav)
     .map(([k, v]) => `<a href="#${k}" ${k === route ? 'aria-current="page"' : ''}>${t(...v)}</a>`)
     .join('')
   $('header').innerHTML =
-    `<div class="bar wrap">${brand()}<nav>${navItems}</nav><div class="tools">${btn('search', 'search', t('搜索', 'Search'))}${btn('mark', 'saved', t('我的收藏', 'Bookmarks'))}<button data-do="lang" class="lang" aria-label="${t('Switch to English', '切换为中文')}">${icon('globe', 18)}${t('EN', '中文')}</button>${btn('menu', 'menu', t('菜单', 'Menu'), 'menu')}</div></div>`
+    `<div class="bar wrap">${brand()}<nav>${navItems}</nav><div class="tools">${btn('search', 'search', t('搜索', 'Search'))}${btn('mark', 'saved', t('我的收藏', 'Bookmarks'))}<label class="language">${icon('globe', 18)}${lang.toUpperCase()}<select id="language" aria-label="Language / 语言">${Object.entries(
+      languages,
+    )
+      .map(([id, label]) => `<option value="${id}" ${id === lang ? 'selected' : ''}>${label}</option>`)
+      .join('')}</select></label>${btn('menu', 'menu', t('菜单', 'Menu'), 'menu')}</div></div>`
   $('footer').innerHTML =
     `<div class="wrap foot">${brand()}<span>${t('资料截至 2026 年 12 月 21 日', 'Updated 21 Dec 2026')}</span><a href="#about">${t('关于与资料来源', 'About & credits')}</a>${link('https://github.com/Miki-Hunter/Miki-Hunter.github.io', 'GitHub')}</div>`
 }
@@ -106,7 +113,7 @@ function heroArt() {
 }
 function heroLabel() {
   const [, cn, eng, url] = slides[slide]
-  return `<a class="caption" href="#${url}">${icon('aim', 19)}${t(cn, eng)}<span>${en ? (slide > 1 ? 'Telescope image' : 'Illustration') : eng}</span>${icon('up', 15)}</a>`
+  return `<a class="caption" href="#${url}">${icon('aim', 19)}${t(cn, eng)}<span>${en ? localize(slide > 1 ? 'Telescope image' : 'Illustration') : eng}</span>${icon('up', 15)}</a>`
 }
 const sound = () =>
   `<button class="audio ${audioCtx ? 'playing' : ''}" data-do="audio" aria-label="${t('首页环境音', 'Home ambient sound')}" aria-pressed="${!!audioCtx}">${icon('sound', 19)}${t('环境音', 'Audio')} <span>${audioCtx ? 'ON' : 'OFF'}</span></button>`
@@ -124,7 +131,7 @@ function home() {
  ${section('天体图鉴', 'Celestial Atlas', 'atlas')}${cards([deep[0], deep[1], getObj('saturn'), deep[2]])}
  <a class="pair" href="#object/heic1501a/compare"><div><div class="kicker">${icon('star', 18)} ${t('波段实验室', 'WAVELENGTH LAB')}</div><h2>${t('穿过尘埃，看见创生之柱', 'Through the Pillars of Creation')}</h2><p>${t('移动分界线，看看哈勃在可见光和近红外下拍到了什么。', 'Slide between Hubble’s visible and near-infrared views of the same pillars.')}</p><span class="link">${t('对照两种波长', 'Compare wavelengths')} ${icon('arrow', 18)}</span></div><div class="pairImg">${photo('heic1501b')}<div>${photo('heic1501a')}</div></div></a>
  ${section('天文课堂', 'Astronomy Lab', 'learn')}${articles(3)}
- <a class="skyPromo" href="#sky"><div><div class="kicker">${icon('star')} NIGHT SKY</div><h2>${t('今晚，抬头看什么？', 'What’s up tonight?')}</h2><p>${t('选择城市和时刻，打开你的星图。', 'Set your city and time to see the stars above you.')}</p></div>${icon('up', 32)}</a></div>`
+ <a class="skyPromo" href="#sky"><div><div class="kicker">${icon('star')} NIGHT SKY</div><h2>${t('今晚，抬头看什么？', 'What’s up tonight?')}</h2><p>${t('选择城市和时刻，打开你的星图。', 'Set your city and time to see the stars above you.')}</p></div>${icon('up', 32)}</a><a class="skyPromo guestPromo" href="#guest"><div><div class="kicker">${icon('star')} FLY2SUN · COMMUNITY</div><h2>${g('title')}</h2><p>${g('intro')}</p></div>${icon('up', 32)}</a></div>`
 }
 function cycle(dir) {
   slide = (slide + dir + slides.length) % slides.length
@@ -135,9 +142,12 @@ function cycle(dir) {
 }
 function gallery(cat) {
   if (!Object.prototype.hasOwnProperty.call(categories, cat)) cat = '全部'
-  const list = cat === '太阳系'
-    ? [getObj('sun'), ...planets, ...atlas.filter((a) => a.cat === cat && !a.au)]
-    : cat === '全部' ? atlas : atlas.filter((a) => a.cat === cat)
+  const list =
+    cat === '太阳系'
+      ? [getObj('sun'), ...planets, ...atlas.filter((a) => a.cat === cat && !a.au)]
+      : cat === '全部'
+        ? atlas
+        : atlas.filter((a) => a.cat === cat)
   return (
     title(
       '天体图鉴',
@@ -177,7 +187,14 @@ function objectPage(obj) {
     next = atlas[(idx + 1) % atlas.length]
   return `${back('atlas', t('天体图鉴', 'Atlas'))}<div class="split object"><div><button data-do="zoom" aria-label="${t('查看大图', 'View image')}" class="bigPhoto">${photo(id, o.name, true)}<span>${icon('up')}</span></button><div class="credits">${credit(id)}</div></div>
  <article><div class="kicker">${o.cat} / ${o.code}</div><h1>${o.name} ${mark(id)}</h1><div class="facts"><span>${o.where}</span><span>${o.distance}</span>${o.au ? `<span>${t('平均半径', 'Mean radius')} ${o.radius.toLocaleString('en-US')} km</span><span>${t('公转周期', 'Orbit')} ${o.days} ${t('天', 'days')}</span>` : ''}</div>
- <p class="lead">${o.lead}</p><p>${o.body}</p><h3>${t('再看深一点', 'A closer look')}</h3><p>${o.more}</p>${link(source, t('查阅原始资料', 'Source material'))}</article></div>
+ <p class="lead">${o.lead}</p><p>${o.body}</p>${
+   o.more
+     ? `<h3>${t('再看深一点', 'A closer look')}</h3><p>${o.more}</p>`
+     : `<details lang="en"><summary>English · Full text</summary>${english[o.id]
+         .slice(-3)
+         .map((x) => `<p>${x}</p>`)
+         .join('')}</details>`
+ }${link(source, t('查阅原始资料', 'Source material'))}</article></div>
  ${id === 'heic1501a' ? compare() : ''}${o.au ? planetScale(obj) : ''}
  <div class="nextRow">${jump('object/' + next.id, t('下一个天体 · ', 'Next · ') + entry(next).name)}</div>`
 }
@@ -209,8 +226,15 @@ function moveTo(n) {
 function lessonPage(i) {
   const [pic, src, cn, eng] = lessons[i],
     [name, lead, body, more, q, a] = t(cn, eng)
-  return `<div class="reading">${back('learn', t('天文课堂', 'Astronomy Lab'))}<div class="kicker">LESSON / ${pad(i + 1)}</div><h1>${name}</h1><p class="lead">${lead}</p>${photo(pic, name, true)}<div class="credits">${credit(pic)}</div>
- <p>${body}</p><p>${more}</p>
+  return `<div class="reading">${back('learn', t('天文课堂', 'Astronomy Lab'))}<div class="kicker">${localize('LESSON')} / ${pad(i + 1)}</div><h1>${name}</h1><p class="lead">${lead}</p>${photo(pic, name, true)}<div class="credits">${credit(pic)}</div>
+ <p>${body}</p><p>${more}</p>${
+   !['zh', 'en'].includes(lang)
+     ? `<details lang="en"><summary>English · Full text</summary>${eng
+         .slice(1)
+         .map((x) => `<p>${x}</p>`)
+         .join('')}</details>`
+     : ''
+ }
  ${
    [3, 4].includes(i)
      ? `<div class="experiment"><label for="experiment">${i === 3 ? t('红移 z', 'Redshift z') : t('行星与恒星半径比', 'Planet to star radius ratio')}</label>
@@ -264,12 +288,14 @@ function milestones() {
 }
 function about() {
   return `<div class="reading">${title('关于本站', 'About Fly2Sun', t('给每一个抬头看星星的人。', 'For everyone who looks up at the stars.'))}
- <p>${t('个人维护的中英文静态天文读物。资料核对至 2026 年 12 月 21 日。距离取近似值，不同研究的测量结果可能略有差异。观星工具由浏览器本地计算，不能用于导航。语言与收藏只保存在当前浏览器。', 'An independently maintained bilingual astronomy site. Reviewed through 21 December 2026. Distances are approximate and may vary across studies. Sky calculations run locally and are unsuitable for navigation. Language and bookmarks stay in your browser.')}</p>
+ <p>${t('个人维护的多语言天文读物。资料核对至 2026 年 12 月 21 日。距离取近似值，不同研究的测量结果可能略有差异。观星工具由浏览器本地计算，不能用于导航。语言与收藏只保存在当前浏览器。', 'An independently maintained multilingual astronomy site. Reviewed through 21 December 2026. Distances are approximate and may vary across studies. Sky calculations run locally and are unsuitable for navigation. Language and bookmarks stay in your browser.')}</p>
  <h2>${t('影像说明', 'Image credits')}</h2><p>${t('首页螺旋星系和黑洞为 AI 艺术想象图。行星、日月为纹理渲染，大小和颜色仅供示意。深空影像按原发布方署名，点击可查阅原图。图片经压缩，卡片有裁切。', 'The spiral and black hole covers are AI illustrations. Planets, Sun and Moon are rendered from texture maps. Colors and sizes are illustrative. Telescope images are compressed and cropped in previews. Select a credit to see its source.')}</p>
  <div class="sources">${credit('moon')}${Object.entries(credits)
    .map(([id]) => `<p>${id} · ${credit(id)}</p>`)
    .join('')}</div>
  <h2>${t('数据与延伸阅读', 'Data & resources')}</h2><div class="sources">${Object.entries({
+   'Natural Earth · world-atlas': 'licenses/world-atlas.txt',
+   'mledoze/countries · ODbL 1.0': 'licenses/regions.txt',
    'NASA / JPL': sources.planets,
    'NASA Science': nasa,
    'ESA / Webb': sources.hebe,
@@ -300,7 +326,7 @@ function results() {
     entry(o).name,
     o.code,
     'object/' + o.id,
-    [...Object.values(o), ...english[o.id]].join(' '),
+    [...Object.values(o), ...english[o.id], ...Object.values(entry(o))].join(' '),
     o.id,
   ])
   if (dialogMode === 'search') {
@@ -313,7 +339,7 @@ function results() {
     for (const [k, v] of Object.entries(nav)) options.push([t(...v), 'Fly2Sun', k, v.join(' ')])
   }
   const list = options.filter(([name, code, url, terms, id]) =>
-    dialogMode === 'saved' ? saved.has(id) : terms.toLowerCase().includes(key),
+    dialogMode === 'saved' ? saved.has(id) : [name, terms].join(' ').toLowerCase().includes(key),
   )
   $('#results').innerHTML =
     list
@@ -392,6 +418,7 @@ function toggleAudio() {
   $('.audio').outerHTML = sound()
 }
 function render(keep = false) {
+  destroyGuest()
   hidePanel()
   let hash
   try {
@@ -423,6 +450,7 @@ function render(keep = false) {
     history: milestones,
     about,
     sky: skyPage,
+    guest: guestPage,
   }
   chromeUI()
   document.body.classList.toggle('front', page === 'home')
@@ -430,6 +458,7 @@ function render(keep = false) {
   document.title =
     'Fly2Sun · ' + (page === 'home' ? t('奔赴星海', 'Into the Cosmos') : $('#main h1').textContent)
   if (page === 'sky') initSky()
+  if (page === 'guest') initGuest()
   if (page === 'trip') {
     $('[data-do="near"]').disabled = !stop
     $('[data-do="far"]').disabled = stop === journey.length - 1
@@ -475,11 +504,7 @@ document.addEventListener('click', (e) => {
   } else if (step !== undefined) moveTo(+step)
   else if (['search', 'saved', 'menu', 'zoom'].includes(action)) showPanel(action)
   else if (action === 'close') hidePanel()
-  else if (action === 'lang') {
-    en = !en
-    save('fly.lang', t('zh', 'en'))
-    render(true)
-  } else if (action === 'prev' || action === 'next') cycle(action === 'prev' ? -1 : 1)
+  else if (action === 'prev' || action === 'next') cycle(action === 'prev' ? -1 : 1)
   else if (action === 'near' || action === 'far') moveTo(stop + (action === 'far' ? 1 : -1))
   else if (action === 'random') location.hash = 'object/' + atlas[Math.floor(Math.random() * atlas.length)].id
   else if (action === 'audio') toggleAudio()
@@ -523,5 +548,25 @@ document.addEventListener(
   },
   { passive: true },
 )
+document.addEventListener('change', (e) => {
+  if (e.target.id !== 'language') return
+  const form = $('#write')
+  const draft = form ? { name: form.elements.nickname.value, body: form.elements.body.value } : null
+  lang = e.target.value
+  en = lang !== 'zh'
+  save('fly.lang', lang)
+  if (location.protocol !== 'file:' && location.search.includes('lang=')) {
+    const url = new URL(location.href)
+    url.searchParams.set('lang', lang)
+    history.replaceState(null, '', url)
+  }
+  render(true)
+  if (draft) {
+    const fields = $('#write').elements
+    fields.nickname.value = draft.name
+    fields.body.value = draft.body
+    fields.body.oninput()
+  }
+})
 window.addEventListener('hashchange', () => render())
 render()

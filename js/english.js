@@ -240,5 +240,5 @@ function entry(item) {
   const [distance, where, lead, body, more] = item.au
     ? [item.distance, item.au < 2 ? 'Rocky planet' : item.au < 10 ? 'Gas giant' : 'Ice giant', ...fields]
     : fields
-  return { ...item, name, distance, where, lead, body, more, cat: categories[item.cat] }
+  return translateObject({ ...item, name, distance, where, lead, body, more, cat: categories[item.cat] })
 }

@@ -1,0 +1,389 @@
+nav {
+  gap: clamp(16px, 2.05vw, 38px);
+}
+.language {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: 8px;
+  border-left: 1px solid #ffffff42;
+  padding-left: 15px;
+  font-size: 14px;
+}
+.language select {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  height: 100%;
+  padding: 0;
+  min-width: 0;
+}
+.language:focus-within {
+  outline: 1px solid var(--gold);
+}
+.language option {
+  color: white;
+  background: #10141f;
+}
+.guestPromo {
+  margin-top: 24px;
+  background:
+    linear-gradient(90deg, #101622 10%, #10162250),
+    url(../media/world.svg) right center/70% auto no-repeat;
+}
+#guest [hidden] {
+  display: none !important;
+}
+.world {
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  padding: 28px 36px;
+  background:
+    radial-gradient(ellipse at 50% 90%, #162b47aa, #080e19 80%),
+    url(../thumb/galaxy.webp) center/cover;
+}
+.world p,
+#stats,
+.postBar,
+fieldset,
+.opt,
+#posts,
+.filter {
+  font-size: 14px;
+  color: #b4bece;
+}
+.mapTitle,
+.filter,
+.author,
+.postBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.mapTitle h2,
+#write h2 {
+  font-size: 23px;
+}
+#stats,
+#sent,
+#cancelReply {
+  color: var(--gold);
+}
+.globeMap {
+  max-width: 1090px;
+  margin: 24px auto;
+  position: relative;
+  background: url(../media/world.svg) center/contain no-repeat;
+  aspect-ratio: 1080/450;
+}
+#lights {
+  position: absolute;
+  inset: 0;
+}
+.pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  color: var(--gold);
+  filter: drop-shadow(0 0 5px #f9ae35);
+}
+.pin:hover,
+.pin.chosen {
+  z-index: 1;
+  color: #fff;
+  filter: drop-shadow(0 0 7px #fff);
+}
+.pin i {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #fff3bc;
+  pointer-events: none;
+}
+.guestCols {
+  margin-top: 36px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(365px, 34%);
+  gap: 5%;
+  align-items: start;
+}
+.filter {
+  justify-content: flex-start;
+  margin-bottom: 18px;
+}
+.filter select {
+  width: auto;
+  max-width: 65%;
+}
+#compose {
+  margin-left: auto;
+  color: var(--gold);
+}
+#posts {
+  padding: 12px 0;
+  overflow-wrap: anywhere;
+}
+.post {
+  border-top: 1px solid var(--line);
+  padding: 26px 0;
+}
+.author {
+  justify-content: start;
+  margin-bottom: 13px;
+  flex-wrap: nowrap;
+}
+.author img {
+  width: 43px;
+  height: 43px;
+  object-fit: contain;
+}
+.author b {
+  font-size: 17px;
+  color: white;
+}
+.author time {
+  letter-spacing: 0.03em;
+}
+.author small {
+  margin-left: auto;
+  color: var(--gold);
+}
+.post p {
+  white-space: pre-wrap;
+  line-height: 1.85;
+  margin: 12px 0 20px;
+  color: #e4e9f3;
+}
+.postBar {
+  justify-content: flex-start;
+  gap: 14px;
+}
+.postBar [data-like] {
+  margin-left: auto;
+}
+#write {
+  padding: 24px;
+  max-width: 100%;
+}
+#write h2 {
+  margin-bottom: 16px;
+}
+#write input[name='nickname'],
+#write textarea {
+  margin-top: 6px;
+  width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  background: #060911;
+  color: #fff;
+  border: 1px solid var(--line);
+  font: inherit;
+  resize: vertical;
+}
+#write .opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  line-height: 1.6;
+  font-size: 13px;
+}
+.opt input {
+  margin-top: 4px;
+}
+#write fieldset {
+  margin: 18px 0;
+  border: none;
+  padding: 0;
+  display: flex;
+  gap: 3px;
+}
+#write fieldset label {
+  margin: 6px 0 0;
+  position: relative;
+  flex: 1;
+}
+fieldset img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  padding: 4px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+}
+fieldset input {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+fieldset input:is(:checked, :focus-visible) + img {
+  border-color: var(--gold);
+  background: #ffda8912;
+}
+#turnstile {
+  margin: 10px 0;
+  min-height: 66px;
+}
+#write .primary {
+  width: 100%;
+  height: auto;
+  min-height: 48px;
+}
+#sent {
+  font-size: 14px;
+  margin-top: 10px;
+}
+#length {
+  display: block;
+  text-align: right;
+}
+#cancelReply {
+  font-size: 14px;
+}
+@media (max-width: 1110px) {
+  nav {
+    display: none;
+  }
+  .menu.ib {
+    display: flex;
+  }
+}
+@media (max-width: 900px) {
+  .guestCols {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 25px;
+  }
+  #write {
+    margin: auto;
+    max-width: 520px;
+    width: 100%;
+  }
+  .world {
+    padding: 20px;
+  }
+  .globeMap {
+    margin: 15px auto;
+  }
+  .world p {
+    font-size: 12px;
+  }
+  .post p {
+    font-size: 16px;
+  }
+}
+@media (max-width: 700px) {
+  .language svg {
+    display: none;
+  }
+  .language {
+    padding-left: 10px;
+    font-size: 13px;
+  }
+  .world {
+    padding: 15px 10px;
+  }
+  .mapTitle h2 {
+    font-size: 19px;
+  }
+  #stats {
+    font-size: 13px;
+  }
+  .guestPromo {
+    background-size: cover;
+  }
+  .pin svg {
+    width: 11px;
+  }
+  .pin {
+    width: 16px;
+    height: 16px;
+  }
+  .filter select {
+    max-width: 47%;
+  }
+  #write {
+    padding: 14px;
+  }
+  .filter {
+    gap: 9px;
+  }
+}
+@media (max-width: 360px) {
+  #write {
+    padding: 10px 4px;
+  }
+  .filter {
+    font-size: 13px;
+  }
+  #turnstile {
+    transform: scale(0.92);
+    transform-origin: left;
+  }
+}
+
+.object details {
+  margin: 20px 0;
+}
+:lang(ko) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+:lang(ja) .intro h1,
+:lang(ko) .intro h1 {
+  letter-spacing: 0;
+}
+:lang(ko) .intro h1 {
+  font-size: clamp(42px, 6vw, 94px);
+}
+@media (max-width: 700px) {
+  :is(:lang(fr), :lang(es)) .intro h1 {
+    font-size: clamp(30px, 8vw, 43px);
+  }
+  .intro p {
+    letter-spacing: 0;
+  }
+  .menu.ib {
+    margin-right: 0;
+  }
+  .legend h3 {
+    font-size: clamp(14px, 4vw, 18px);
+  }
+  .intro .actions {
+    flex-wrap: wrap;
+  }
+  :is(:lang(fr), :lang(es), :lang(de)) .sectionHead h2 {
+    font-size: 20px;
+  }
+  .sectionHead .link {
+    flex: none;
+  }
+}
+@media (max-width: 380px) {
+  .actions .primary,
+  .actions .outline {
+    padding: 0 11px;
+    gap: 6px;
+  }
+  .sectionHead .link {
+    font-size: 12px;
+  }
+  .caption {
+    max-width: 140px;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .hero {
+    height: max(405px, 100vh);
+  }
+}
