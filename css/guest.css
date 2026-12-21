@@ -231,7 +231,7 @@ fieldset input:is(:checked, :focus-visible) + img {
   border-color: var(--gold);
   background: #ffda8912;
 }
-#turnstile {
+#cf-check {
   margin: 10px 0;
   min-height: 66px;
 }
@@ -326,7 +326,7 @@ fieldset input:is(:checked, :focus-visible) + img {
   .filter {
     font-size: 13px;
   }
-  #turnstile {
+  #cf-check {
     transform: scale(0.92);
     transform-origin: left;
   }

@@ -29,7 +29,7 @@ function guestPage() {
  <label>${g('message')}<textarea required name="body" maxlength="280" rows="4" dir="auto"></textarea><small id="length">0 / 280</small></label>
  <label class="opt"><input type="checkbox" name="share">${g('share')}</label>
  <label class="opt"><input type="checkbox" name="consent" required>${g('privacy')}</label>
- <div id="turnstile"></div><button class="primary" disabled>${g('send')} ${icon('arrow')}</button><div id="sent" role="status"></div>
+ <div id="cf-check"></div><button class="primary" disabled>${g('send')} ${icon('arrow')}</button><div id="sent" role="status"></div>
  </form></div></div>`
   )
 }
@@ -92,12 +92,12 @@ function initGuest() {
     if (!sitekey || widget !== undefined) return
     const start = () => {
       if (!host.isConnected || widget !== undefined) return
-      widget = window.turnstile.render($('#turnstile'), {
+      widget = window.turnstile.render($('#cf-check'), {
         sitekey,
         action: 'guestbook',
         theme: 'dark',
-        size: 'flexible',
-        language: lang === 'zh' ? 'zh-CN' : lang,
+        size: #cf-check.clientWidth < 300 ? 'compact' : 'flexible',
+        language: lang === 'zh' ? 'zh-cn' : lang,
         callback: (v) => {
           token = v
           submit.disabled = false
@@ -113,7 +113,7 @@ function initGuest() {
         },
       })
     }
-    if (window.turnstile) return start()
+    if (typeof window.turnstile?.render === 'function') return start()
     let script = $('#cfwidget')
     if (!script) {
       script = document.createElement('script')
