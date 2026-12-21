@@ -49,6 +49,7 @@
                             'Made with passion for the cosmos · For everyone who looks up');
   add('footer.data',        '天文数据来源: NASA / IAU / ESA (截至 2026-05)',
                             'Data: NASA / IAU / ESA (as of 2026-05)');
+  add('footer.github',      'GitHub · Miki-Hunter', 'GitHub · Miki-Hunter');
   add('footer.quote',       '"宇宙不仅比我们想象的要奇特，它比我们能想象的还要奇特。" — J.B.S. Haldane',
                             '"The universe is not only queerer than we suppose, but queerer than we can suppose." — J.B.S. Haldane');
 

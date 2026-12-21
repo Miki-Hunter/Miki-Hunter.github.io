@@ -291,6 +291,34 @@ ul, ol { list-style: none; }
 }
 .site-footer p + p { margin-top: 4px; }
 .site-footer a { color: var(--cyan); }
+.footer-social {
+    display: flex; justify-content: center;
+    margin-bottom: 16px;
+}
+.site-footer .footer-github {
+    display: inline-flex; align-items: center; gap: 9px;
+    padding: 8px 16px;
+    color: var(--text);
+    font-size: 0.78rem; font-weight: 600; letter-spacing: 0.06em;
+    background: rgba(0, 220, 255, 0.05);
+    border: 1px solid rgba(0, 220, 255, 0.24);
+    border-radius: 999px;
+    transition: color 0.25s, background 0.25s, border-color 0.25s, box-shadow 0.25s;
+}
+.site-footer .footer-github svg {
+    width: 18px; height: 18px; flex-shrink: 0;
+}
+.site-footer .footer-github:hover {
+    color: #fff;
+    background: rgba(0, 220, 255, 0.12);
+    border-color: var(--cyan);
+    box-shadow: 0 0 20px rgba(0, 200, 255, 0.18);
+    text-decoration: none;
+}
+.site-footer .footer-github:focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 3px;
+}
 
 /* ----- Keyframes ----- */
 @keyframes fadeInUp {
