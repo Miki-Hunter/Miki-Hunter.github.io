@@ -96,7 +96,7 @@ function initGuest() {
         sitekey,
         action: 'guestbook',
         theme: 'dark',
-        size: #cf-check.clientWidth < 300 ? 'compact' : 'flexible',
+        size: document.getElementById('cf-check').clientWidth < 300 ? 'compact' : 'flexible',
         language: lang === 'zh' ? 'zh-cn' : lang,
         callback: (v) => {
           token = v
