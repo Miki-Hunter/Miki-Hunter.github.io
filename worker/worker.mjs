@@ -40,6 +40,30 @@ function clean(s) {
     .replace(/[\u0000-\u0008\u000b-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, '')
     .trim()
 }
+// Only the server chooses visibility. Keep the visitor's original text for display.
+export function needsReview(name, body) {
+  const normalized = (name + '\n' + body)
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/\p{Cf}/gu, '')
+  const compact = normalized.replace(/\s+/gu, '')
+  const checks = [
+    /(?:https?|ftp):|www\.|[@＠]|<\s*\/?[a-z]|(?:\p{L}|\d)[.。](?:com|cn|net|org|io|xyz|top|info|online|app|me|ru|us|co|uk|de|fr|es|kr|jp|ai|link|site|vip|shop|cc|gg|ly|tv|dev|eu|in|pro|biz|[a-z]{2,})(?![a-z])/u,
+    /(?:\d[\s()+-]*){8}|(?:\d{1,3}\.){3}\d{1,3}|(?:[a-f0-9]{1,4}:){4}/,
+    /微信|加群|加微|私聊|返利|刷单|赌博|博彩|色情|裸聊|代购|贷款|赚钱|引流|傻[逼比]|操你|去死|垃圾网站|死ね|無料登録|稼げ|出会い系|씨발|병신|도박|대출/,
+    /telegram|whatsapp|wechat|discord\.gg|onlyfans|casino|crypto(?:profit|giveaway)|freebitcoin|buyfollowers|clickhere|guaranteedprofit|gagnezdel.argent|argentfacile|dinero[fáa]cil|apuestas|geldverdienen|kostenlosanmelden|fickdich|hurensohn|connard|putain|hijodeputa|fuckyou/,
+    /(.)\1{7,}|(.{2,24})\2{4,}/u,
+  ]
+  return (
+    !/[\p{L}\p{N}\p{Extended_Pictographic}]/u.test(compact) ||
+    /^(admin|moderator|administrator|管理员|管理者|관리자|fly2sun(?:official|官方)?)$/i.test(
+      name.normalize('NFKC').replace(/\s/g, ''),
+    ) ||
+    /\b(fuck|bitch|asshole|nigger|cunt|puto|puta|arschloch|salope)\b/u.test(normalized) ||
+    body.split('\n').length > 9 ||
+    checks.some((rule, i) => rule.test(i === 0 ? normalized : compact))
+  )
+}
 async function read(req) {
   const reader = req.body?.getReader()
   if (!reader) return null
@@ -236,11 +260,12 @@ async function handle(req, env) {
   const country = req.cf?.country
   const region = data.share === true && /^[A-Z]{2}$/.test(country) && country !== 'XX' ? country : null
   const cipher = await address(ip, env.IP_KEY)
+  const status = needsReview(name, body) ? 'pending' : 'public'
   // Atomic frequency check. Only root posts can be replied to.
   const row = await db
     .prepare(
-      `INSERT INTO messages(name,body,avatar,parent,region,created,client,ip)
- SELECT ?,?,?,?,?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM messages WHERE client=? AND created>?)
+      `INSERT INTO messages(name,body,avatar,parent,region,created,client,ip,status)
+ SELECT ?,?,?,?,?,?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM messages WHERE client=? AND created>?)
  AND (SELECT COUNT(*) FROM messages WHERE client=? AND created>?)<3 AND (SELECT n FROM capacity WHERE id=1)<5000
  AND (? IS NULL OR EXISTS(SELECT 1 FROM messages WHERE id=? AND status='public' AND parent IS NULL AND (SELECT COUNT(*) FROM messages r WHERE r.parent=messages.id)<10))
  RETURNING id`,
@@ -254,6 +279,7 @@ async function handle(req, env) {
       time,
       client,
       cipher,
+      status,
       client,
       time - 60,
       client,
@@ -262,7 +288,14 @@ async function handle(req, env) {
       parent,
     )
     .first()
-  return row ? json({ id: row.id }, 201) : bad('rate', 429)
+  if (!row) return bad('rate', 429)
+  if (status === 'public' && globalThis.caches?.default) {
+    const base = origin + prefix + 'feed?before=' + Number.MAX_SAFE_INTEGER + '&region='
+    await Promise.allSettled(
+      [base, ...(region ? [base + region] : [])].map((key) => globalThis.caches.default.delete(key)),
+    )
+  }
+  return json({ id: row.id, status }, 201)
 }
 export default {
   async fetch(request, env) {

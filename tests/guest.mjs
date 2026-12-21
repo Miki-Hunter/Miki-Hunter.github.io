@@ -1,4 +1,4 @@
-import worker from '../worker/worker.mjs'
+import worker, { needsReview } from '../worker/worker.mjs'
 import { DatabaseSync } from 'node:sqlite'
 import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
@@ -49,6 +49,31 @@ const request = async (path, data, admin = false, ip = '203.0.113.18') => {
   const res = await worker.fetch(req, env)
   return res.json()
 }
+for (const text of [
+  'Hello World',
+  'Beautiful. Thank you!',
+  '今晚看到木星了',
+  '星がきれいです',
+  '오늘 달이 밝아요',
+  'Bonsoir !',
+  '¡Hola!',
+  'Hallo Welt',
+  'M31 is 2.5 million light years away.',
+]) {
+  assert.equal(needsReview('Sky', text), false, text)
+}
+for (const text of [
+  'https://example.com',
+  'buyer＠example.org',
+  '加 微信',
+  'Buy followers',
+  '<script>',
+  '12345678901',
+  '🌟'.repeat(12),
+]) {
+  assert.equal(needsReview('Sky', text), true, text)
+}
+assert(needsReview('www.example.com', 'hi'))
 const base = {
   name: 'Test',
   body: '🌟'.repeat(140),
@@ -59,7 +84,7 @@ const base = {
 }
 assert.equal((await request('post', { ...base, body: 'a'.repeat(281) })).error, 'invalid')
 assert.equal((await request('admin', { action: 'list' })).error, 'denied')
-assert.equal((await request('post', base)).id, 1)
+assert.equal((await request('post', { ...base, status: 'public' })).status, 'pending')
 assert.equal((await request('post', base)).error, 'rate')
 assert.equal((await request('feed')).items.length, 0)
 assert.equal((await request('admin', { action: 'list' }, true)).items[0].ip, '203.0.113.18')
@@ -70,8 +95,15 @@ assert(!JSON.stringify(feed).includes('203.0.113.18'))
 assert.equal(feed.counts[0].n, 1)
 assert.equal((await request('like', { id: 1 })).likes, 1)
 assert.equal((await request('like', { id: 1 })).likes, 1)
-assert.equal((await request('post', { ...base, parent: 1, share: false }, false, '2001:db8::5')).id, 2)
-await request('admin', { action: 'approve', id: 2 }, true)
+const auto = await request('post', { ...base, body: 'Hello World' }, false, '203.0.113.44')
+assert.equal(auto.status, 'public')
+assert.equal((await request('feed')).counts[0].n, 2)
+await request('admin', { action: 'delete', id: auto.id }, true)
+assert.equal(
+  (await request('post', { ...base, body: 'Thanks!', parent: 1, share: false }, false, '2001:db8::5')).status,
+  'public',
+)
+assert.equal((await request('feed')).items[0].parent, 1)
 assert.equal((await request('feed')).items[0].region, null)
 db.exec('UPDATE messages SET created=created-700000')
 await worker.scheduled(null, env)

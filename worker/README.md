@@ -2,6 +2,10 @@
 
 [公开页面](https://fly2sun.eu.org/#guest) 使用同域 /api/guestbook/*。GitHub Pages 管理前端，Cloudflare Worker 和 D1 独立发布，均名为 fly2sun-guestbook。静态预览不写生产库。
 
+## 自动审核
+
+普通留言和回复通过 Turnstile、频率及文本规则检查后直接公开。疑似广告、链接、联系方式、重复刷屏和部分辱骂用语转入待审核列表。规则只在 Worker 内运行，不调用外部审核模型，可能误判和漏判。通过 v 检查已公开内容，p 查看待复核。手动删除和封禁功能继续有效。旧待审核留言不会批量自动公开。
+
 ## 审核
 
 在完成部署的 Windows 账号下双击根目录 moderate.bat。只在私人环境打开窗口，它会显示访客提交时的 IP。不要分享窗口截图。令牌通过 Windows DPAPI 加密保存在该用户的 LocalAppData/Fly2Sun 目录，仓库不包含密钥。封禁按提交 IP 匹配，共享网络可能影响其他用户。

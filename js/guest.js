@@ -214,7 +214,12 @@ function initGuest() {
         token,
       })
       if (!host.isConnected) return
-      alertBox.textContent = '#' + res.id + ' · ' + g('sent')
+      const published = res.status === 'public'
+      alertBox.textContent = '#' + res.id + ' · ' + g(published ? 'published' : 'sent')
+      if (published) {
+        region = ''
+        load()
+      }
       fields.body.value = ''
       fields.body.oninput()
       fields.consent.checked = false

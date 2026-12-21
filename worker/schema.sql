@@ -47,3 +47,9 @@ CREATE TRIGGER IF NOT EXISTS short_text BEFORE INSERT ON messages
 WHEN length(NEW.body)>280 OR length(NEW.name)>24 BEGIN
  SELECT RAISE(ABORT,'Text too long');
 END;
+
+-- Automatic publication inserts directly into the public feed.
+CREATE TRIGGER IF NOT EXISTS published_on_insert AFTER INSERT ON messages
+WHEN NEW.status='public' BEGIN
+ INSERT INTO regions VALUES(coalesce(NEW.region,''),1) ON CONFLICT(region) DO UPDATE SET n=n+1;
+END;
