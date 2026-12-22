@@ -27,5 +27,16 @@
   },
   "vars": {
     "SITE_KEY": "0x4AAAAAAG6sgkcsB3UV1bjD"
-  }
+  },
+  "kv_namespaces": [
+    {
+      "binding": "ARCHIVE",
+      "id": "ce196031f100471da501f7dedc64e9bc"
+    }
+  ],
+  "send_email": [
+    {
+      "name": "MAIL"
+    }
+  ]
 }

@@ -1,3 +1,4 @@
+import { alertModerator, archiveOld } from '../worker/services.mjs'
 import worker, { needsReview } from '../worker/worker.mjs'
 import { DatabaseSync } from 'node:sqlite'
 import { readFileSync } from 'node:fs'
@@ -27,7 +28,8 @@ const env = {
   SITE_KEY: 'site',
   TURNSTILE_SECRET: 'test',
 }
-globalThis.fetch = async () => Response.json({ success: true, hostname: 'fly2sun.eu.org', action: 'guestbook' })
+globalThis.fetch = async () =>
+  Response.json({ success: true, hostname: 'fly2sun.eu.org', action: 'guestbook' })
 const site = 'https://fly2sun.eu.org'
 const request = async (path, data, admin = false, ip = '203.0.113.18') => {
   const req = new Request(
@@ -85,6 +87,20 @@ const base = {
 assert.equal((await request('post', { ...base, body: 'a'.repeat(281) })).error, 'invalid')
 assert.equal((await request('admin', { action: 'list' })).error, 'denied')
 assert.equal((await request('post', { ...base, status: 'public' })).status, 'pending')
+let sent = 0
+const mail = {
+  ...env,
+  RECIPIENT: 'local@example.invalid',
+  MAIL: {
+    send: async (data) => {
+      assert(!data.text.includes('203.0.113'))
+      sent++
+    },
+  },
+}
+await alertModerator(mail)
+await alertModerator(mail)
+assert.equal(sent, 1)
 assert.equal((await request('post', base)).error, 'rate')
 assert.equal((await request('feed')).items.length, 0)
 assert.equal((await request('admin', { action: 'list' }, true)).items[0].ip, '203.0.113.18')
@@ -103,12 +119,27 @@ assert.equal(
   (await request('post', { ...base, body: 'Thanks!', parent: 1, share: false }, false, '2001:db8::5')).status,
   'public',
 )
-assert.equal((await request('feed')).items[0].parent, 1)
-assert.equal((await request('feed')).items[0].region, null)
+assert.equal((await request('feed')).items[0].replies[0].parent, 1)
+assert.equal((await request('feed')).items[0].replies[0].region, null)
 db.exec('UPDATE messages SET created=created-700000')
 await worker.scheduled(null, env)
 assert.equal(db.prepare('SELECT count(*) AS n FROM messages WHERE ip IS NOT NULL').get().n, 0)
-await request('admin', { action: 'delete', id: 1 }, true)
+let saved
+const archive = {
+  ...env,
+  ARCHIVE: {
+    get: async (k, type) => (saved && type === 'json' ? JSON.parse(saved) : saved),
+    put: async (k, v) => {
+      saved = v
+    },
+  },
+}
+db.exec('UPDATE messages SET created=created-9000000')
+await archiveOld(archive, 'test')
+assert.equal(JSON.parse(saved).length, 2)
+assert(!saved.includes('"ip"'))
+assert.equal((await request('feed')).items.length, 1)
+await archiveOld(archive, 'test')
 assert.equal((await request('feed')).items.length, 0)
 assert.equal(db.prepare('SELECT n FROM capacity').get().n, 0)
 db.exec("UPDATE quotas SET used=7500 WHERE bucket LIKE '%:feed'")

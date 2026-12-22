@@ -53,3 +53,7 @@ CREATE TRIGGER IF NOT EXISTS published_on_insert AFTER INSERT ON messages
 WHEN NEW.status='public' BEGIN
  INSERT INTO regions VALUES(coalesce(NEW.region,''),1) ON CONFLICT(region) DO UPDATE SET n=n+1;
 END;
+
+CREATE TABLE IF NOT EXISTS operations(id INTEGER PRIMARY KEY, notified INTEGER DEFAULT 0,retry INTEGER DEFAULT 0,version TEXT DEFAULT '');
+INSERT OR IGNORE INTO operations(id) VALUES(1);
+CREATE INDEX IF NOT EXISTS top_posts ON messages(status,parent,id);

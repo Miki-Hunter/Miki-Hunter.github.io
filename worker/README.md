@@ -25,7 +25,7 @@
 
 - 昵称最多 24、正文最多 280 个 UTF-16 码元。每个 IP 60 秒内 1 条，滚动 24 小时内最多 3 条。最多 10 条直接回复，每条留言最多 64 个点赞。点赞用逐条派生的标识去重，随原帖删除。
 - 记录容量上限 5000 条（含待审和回复）。达到上限暂停新增，需管理员清理。未审核超过 30 天的记录自动清除。正常运转时每小时第 17 分钟清除已满七天的加密 IP 和关联标识，七天后管理接口立即隐藏 IP。D1 服务自身的恢复窗口和平台日志另计。
-- UTC 每日未命中缓存的读取最多 7500 次，通过验证的投稿尝试 200 次，点赞尝试 1200 次，授权管理操作 750 次。超限返回 429。公开列表每页 12 条，缓存 45 秒，地区计数采用触发器维护。上述是应用操作预算，并非 Cloudflare 实际计费行数。失败请求、索引、删除级联、清理和账户内其他项目也会消耗额度。
+- UTC 每日未命中缓存的读取最多 4000 次，通过验证的投稿尝试 200 次，点赞尝试 1200 次，授权管理操作 750 次。超限返回 429。公开列表每页 12 条，缓存 45 秒，地区计数采用触发器维护。上述是应用操作预算，并非 Cloudflare 实际计费行数。失败请求、索引、删除级联、清理和账户内其他项目也会消耗额度。
 - 在 Cloudflare 控制台 D1 → fly2sun-guestbook 查看行读写和存储。保持 Workers Free，不要为这个站点自动升级付费方案。检查 [D1 价格与账户上限](https://developers.cloudflare.com/d1/platform/pricing/) 和 [单库限制](https://developers.cloudflare.com/d1/platform/limits/)。
 - Turnstile 仅在留言板加载。前端提交的令牌经服务端 Siteverify 校验主机名和 action。管理员访问仅接受 Worker Secret 认证。
 
@@ -39,3 +39,9 @@
 - PEPPER 用于生成防滥用的 HMAC 标识，变更将使旧的去重和封禁标识失效。
 
 地图底图根据 [Natural Earth](https://www.naturalearthdata.com/) 经 [world-atlas](https://github.com/topojson/world-atlas) 生成。js/regions.js 根据 [mledoze/countries](https://github.com/mledoze/countries) 转换到地图坐标，采用 ODbL 1.0，许可见 licenses。
+
+## 发信与版本归档
+
+Worker 的 MAIL 绑定使用已启用的 alerts.fly2sun.eu.org 发信。RECIPIENT 是 earth@fly2sun.eu.org 所对应、经验证的最终收件地址，作为 Worker Secret 保存。别名转发目标变化后，同步更新该密钥和 MAIL 的收件限制。邮件仅含数量、编号和审核提示。新待审记录触发通知，两次尝试至少间隔 15 分钟，定时任务每小时补查。邮件故障不阻塞发帖。
+
+每小时第 17 分钟检查 main 最新提交。同一小时内多次发布合并检查。新版本触发对 90 天无活动、全部公开的完整对话的归档。ARCHIVE 是 Workers KV，guestbook.json 只含公开字段与点赞总数。下一轮读回一致后才按原帖分组清理 D1，每次最多 50 组。有新回复或点赞变化则不删除。KV 中间副本与实时列表短期可能重叠。归档不再接收回复和点赞，地图统计实时库。超过 24 MB 会停止归档并保留 D1 数据，需要维护者先分卷。归档后的删除需单独维护 KV 文件。公开只读接口为 [archive.json](https://fly2sun.eu.org/api/guestbook/archive.json)。

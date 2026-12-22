@@ -31,6 +31,7 @@ const nav = {
   learn: ['天文课堂', 'Learn'],
   history: ['探索历程', 'Milestones'],
   sky: ['观星指南', 'Night sky'],
+  games: ['星际游戏', 'Games'],
   guest: ['留言板', 'Guestbook'],
 }
 const paths = {
@@ -58,7 +59,8 @@ const brand = () =>
   `<a class="brand" href="#home"><img width="46" height="44" src="logo.svg" alt="">Fly2Sun</a>`
 const link = (url, title) =>
   `<a class="link" href="${url}" target="_blank" rel="noopener noreferrer">${title} ${icon('up', 15)}</a>`
-const jump = (url, title, cls = 'link') => `<a class="${cls}" href="#${url}">${title} ${icon('arrow', 18)}</a>`
+const jump = (url, title, cls = 'link') =>
+  `<a class="${cls}" href="#${url}">${title} ${icon('arrow', 18)}</a>`
 const section = (cn, eng, url) =>
   `<div class="sectionHead"><h2>${icon('star', 25)}${t(cn, eng)}${en ? '' : `<small>${eng}</small>`}</h2>${jump(url, t('查看全部', 'View all'))}</div>`
 const title = (cn, eng, desc) =>
@@ -80,8 +82,9 @@ function chromeUI() {
 const mark = (id) =>
   `<button class="ib bookmark ${saved.has(id) ? 'selected' : ''}" aria-label="${t('收藏', 'Bookmark')}" aria-pressed="${saved.has(id)}" data-save="${id}">${icon('mark', 18)}</button>`
 function photo(id, alt = '', full = false) {
+  id = getObj(id)?.reference || id
   const type = credits[id] || ['hole', 'galaxy'].includes(id) ? '' : ' model'
-  return `<img class="photo${type}" src="${full ? 'media' : 'thumb'}/${id}.webp" alt="${alt}" ${full ? '' : 'loading="lazy"'}>`
+  return `<img class="photo${type}" src="${picture(id, full)}" alt="${alt}" ${full ? '' : 'loading="lazy"'}>`
 }
 const getObj = (id) => atlas.find((o) => o.id === id)
 function cards(items) {
@@ -92,12 +95,13 @@ function cards(items) {
     })
     .join('')}</div>`
 }
-function articles(limit) {
+function articles(limit, filter = '') {
   return `<div class="grid lessons">${lessons
     .slice(0, limit)
-    .map(
-      ([id, , cn, eng], i) =>
-        `<a href="#lesson/${i}">${photo(id)}<small>${t('第 ' + pad(i + 1) + ' 课', 'LESSON ' + pad(i + 1))}</small><h3>${t(cn, eng)[0]}</h3><p>${t(cn, eng)[1]}</p></a>`,
+    .map(([id, , cn, eng], i) =>
+      filter && !related[i].split(' ').some((k) => getObj(k).cat === filter)
+        ? ''
+        : `<a href="#lesson/${i}">${photo(id)}<small>${t('第 ' + pad(i + 1) + ' 课', 'LESSON ' + pad(i + 1))}</small><h3>${t(cn, eng)[0]}</h3><p>${t(cn, eng)[1]}</p></a>`,
     )
     .join('')}</div>`
 }
@@ -144,7 +148,9 @@ function gallery(cat) {
   if (!Object.prototype.hasOwnProperty.call(categories, cat)) cat = '全部'
   const list =
     cat === '太阳系'
-      ? [getObj('sun'), ...planets, ...atlas.filter((a) => a.cat === cat && !a.au)]
+      ? atlas.filter(
+          (a) => a.id === 'sun' || ['系内行星', '主要卫星', '彗星', '小行星', '矮行星'].includes(a.cat),
+        )
       : cat === '全部'
         ? atlas
         : atlas.filter((a) => a.cat === cat)
@@ -164,6 +170,12 @@ function gallery(cat) {
   )
 }
 function credit(id) {
+  if (getObj(id)?.reference) return t('关联天体 · ', 'Related object · ') + credit(getObj(id).reference)
+  if (diagrams.has(id))
+    return t(
+      'Fly2Sun · 图标示意，颜色与比例为设计效果',
+      'Fly2Sun · Symbolic artwork, arbitrary colors and scale',
+    )
   if (credits[id]) return link(credits[id][1], credits[id][0])
   if (id === 'hole' || id === 'galaxy')
     return t('Fly2Sun · AI 艺术想象图', 'Fly2Sun · AI-generated illustration')
@@ -194,7 +206,8 @@ function objectPage(obj) {
          .slice(-3)
          .map((x) => `<p>${x}</p>`)
          .join('')}</details>`
- }${link(source, t('查阅原始资料', 'Source material'))}</article></div>
+ }${link(obj.url || source, t('查阅原始资料', 'Source material'))}</article></div>
+ ${fieldNotes(obj)}
  ${id === 'heic1501a' ? compare() : ''}${o.au ? planetScale(obj) : ''}
  <div class="nextRow">${jump('object/' + next.id, t('下一个天体 · ', 'Next · ') + entry(next).name)}</div>`
 }
@@ -228,7 +241,7 @@ function lessonPage(i) {
     [name, lead, body, more, q, a] = t(cn, eng)
   return `<div class="reading">${back('learn', t('天文课堂', 'Astronomy Lab'))}<div class="kicker">${localize('LESSON')} / ${pad(i + 1)}</div><h1>${name}</h1><p class="lead">${lead}</p>${photo(pic, name, true)}<div class="credits">${credit(pic)}</div>
  <p>${body}</p><p>${more}</p>${
-   !['zh', 'en'].includes(lang)
+   i < 7 && !['zh', 'en'].includes(lang)
      ? `<details lang="en"><summary>English · Full text</summary>${eng
          .slice(1)
          .map((x) => `<p>${x}</p>`)
@@ -242,6 +255,7 @@ function lessonPage(i) {
      : ''
  }
  <details><summary>${q}</summary><p>${a}</p></details>${link(src, t('延伸阅读', 'Further reading'))}${i === 2 ? jump('object/heic1501a', t('对照两种波长', 'Compare wavelengths')) : ''}
+ <h2>${t('关联图鉴', 'Atlas')}</h2>${cards(related[i].split(' ').map(getObj))}
  <div class="nextRow">${jump('lesson/' + ((i + 1) % lessons.length), t('下一课', 'Next lesson'))}</div></div>`
 }
 function experiment() {
@@ -445,11 +459,22 @@ function render(keep = false) {
         '天文课堂',
         'Astronomy Lab',
         t('从一个好奇的问题开始，动手试一试。', 'Begin with a question. Put an idea to the test.'),
-      ) + articles(lessons.length),
+      ) +
+      '<div class="tabs">' +
+      Object.entries(categories)
+        .filter(([c]) => c !== '太阳系')
+        .map(
+          ([c, v]) =>
+            `<a href="#learn/${c}" class="${(param || '全部') === c ? 'current' : ''}">${t(c, v)}</a>`,
+        )
+        .join('') +
+      '</div>' +
+      articles(lessons.length, param === '全部' ? '' : param),
     lesson: () => lessonPage(+param),
     history: milestones,
     about,
     sky: skyPage,
+    games: gamePage,
     guest: guestPage,
   }
   chromeUI()
@@ -458,6 +483,7 @@ function render(keep = false) {
   document.title =
     'Fly2Sun · ' + (page === 'home' ? t('奔赴星海', 'Into the Cosmos') : $('#main h1').textContent)
   if (page === 'sky') initSky()
+  if (page === 'games') initGames()
   if (page === 'guest') initGuest()
   if (page === 'trip') {
     $('[data-do="near"]').disabled = !stop

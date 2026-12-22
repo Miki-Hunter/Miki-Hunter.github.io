@@ -1,7 +1,85 @@
+import { archiveResponse, alertModerator, maintenance } from './services.mjs'
 const prefix = '/api/guestbook/'
 const origin = 'https://fly2sun.eu.org'
 const day = 86400
-const avatars = ['earth', 'moon', 'saturn', 'jupiter', 'mars', 'neptune']
+const avatars = [
+  'weic2205a',
+  'heic0506a',
+  'heic0515a',
+  'heic1307a',
+  'heic1501a',
+  'potm2208a',
+  'heic0601a',
+  'opo0840a',
+  'weic2209a',
+  'heic1502a',
+  'heic0414a',
+  'weic2208a',
+  'heic0715a',
+  'heic0910h',
+  'heic1608a',
+  'heic1526a',
+  'ngc602',
+  'weic2207a',
+  'potw1343a',
+  'weic2323a',
+  'sun',
+  'moon',
+  'mercury',
+  'venus',
+  'earth',
+  'mars',
+  'jupiter',
+  'saturn',
+  'uranus',
+  'neptune',
+  'mimas',
+  'io',
+  'ganymede',
+  'callisto',
+  'titan',
+  'enceladus',
+  'triton',
+  'phobos',
+  'deimos',
+  'charon',
+  'titania',
+  'vesta',
+  'pallas',
+  'bennu',
+  'ryugu',
+  'psyche',
+  'halley',
+  'chury',
+  'encke',
+  'hale',
+  'pluto',
+  'ceres',
+  'eris',
+  'siriusb',
+  'betel',
+  'vega',
+  'pulsar',
+  'trappist',
+  'milky',
+  'redshift',
+  'bh',
+  'cmbfield',
+  'dark',
+  'rocky',
+  'giants',
+  'rings',
+  'belt',
+  'kuiper',
+  'oort',
+  'wind',
+  'light',
+  'sn',
+  'transits',
+  'opposition',
+  'solarclipse',
+  'lunarclipse',
+]
 const now = () => Math.floor(Date.now() / 1000)
 const json = (result, status = 200) =>
   Response.json(result, {
@@ -107,13 +185,13 @@ async function feed(db, url, env) {
   const cache = globalThis.caches?.default
   const hit = await cache?.match(key)
   if (hit) return json(await hit.json())
-  if (!(await allow(db, 'feed', 7500))) return bad('quota', 429)
+  if (!(await allow(db, 'feed', 4000))) return bad('quota', 429)
   const stmts = [
     db
       .prepare(
         'SELECT ' +
           fields +
-          " FROM messages m LEFT JOIN messages p ON m.parent=p.id WHERE m.status='public' AND m.id<? " +
+          " FROM messages m LEFT JOIN messages p ON m.parent=p.id WHERE m.status='public' AND m.parent IS NULL AND m.id<? " +
           (region ? 'AND m.region=? ' : '') +
           'ORDER BY m.id DESC LIMIT 13',
       )
@@ -121,8 +199,24 @@ async function feed(db, url, env) {
     db.prepare('SELECT region,n FROM regions WHERE n>0'),
   ]
   const [rows, counts] = await db.batch(stmts)
+  const items = rows.results.slice(0, 12)
+  if (items.length) {
+    const children = (
+      await db
+        .prepare(
+          'SELECT ' +
+            fields +
+            " FROM messages m LEFT JOIN messages p ON m.parent=p.id WHERE m.status='public' AND m.parent IN (" +
+            items.map(() => '?').join(',') +
+            ') ORDER BY m.id',
+        )
+        .bind(...items.map((m) => m.id))
+        .all()
+    ).results
+    for (const m of items) m.replies = children.filter((r) => r.parent === m.id)
+  }
   const result = {
-    items: rows.results.slice(0, 12),
+    items,
     more: rows.results.length > 12,
     counts: counts.results,
     siteKey: env.SITE_KEY || '',
@@ -175,10 +269,11 @@ async function admin(data, env) {
   } else return bad('invalid')
   return json({ ok: true })
 }
-async function handle(req, env) {
+async function handle(req, env, ctx) {
   const url = new URL(req.url)
   if (!url.pathname.startsWith(prefix)) return bad('not_found', 404)
   const path = url.pathname.slice(prefix.length)
+  if (req.method === 'GET' && path === 'archive.json') return archiveResponse(env)
   if (req.method === 'GET' && path === 'feed') return feed(env.DB, url, env)
   if (
     req.method !== 'POST' ||
@@ -295,17 +390,20 @@ async function handle(req, env) {
       [base, ...(region ? [base + region] : [])].map((key) => globalThis.caches.default.delete(key)),
     )
   }
-  return json({ id: row.id, status }, 201)
+  if (status === 'pending' && ctx)
+    ctx.waitUntil(alertModerator(env).catch(() => console.error('Review notification deferred')))
+  return json({ id: row.id, status, region }, 201)
 }
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     try {
-      return await handle(request, env)
+      return await handle(request, env, ctx)
     } catch {
       return bad('offline', 503)
     }
   },
   async scheduled(_, env) {
+    await maintenance(env).catch(() => console.error('Archive deferred'))
     const t = now(),
       db = env.DB
     await db.batch([

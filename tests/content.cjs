@@ -5,11 +5,11 @@ const fs = require('node:fs'),
 const assert = require('node:assert/strict')
 const root = path.resolve(__dirname, '..')
 const load = (file) => fs.readFileSync(path.join(root, file), 'utf8')
-const source = ['credits', 'atlas', 'english', 'stories', 'stars']
+const source = ['credits', 'atlas', 'english', 'stories', 'stars', 'locale', 'field', 'lab', 'play']
   .map((f) => load('js/' + f + '.js'))
   .join('\n;\n')
 const data = vm.runInNewContext(
-  source + '\n;({atlas,credits,english,lessons,journey,events,stars,skyLines,categories})',
+  source + '\n;({related,diagrams,atlas,credits,english,lessons,journey,events,stars,skyLines,categories})',
 )
 const ids = new Set()
 for (const item of data.atlas) {
@@ -31,7 +31,15 @@ for (const [id, [author, url]] of Object.entries(data.credits)) {
   assert(author && url.startsWith('https://'), id)
   ids.add(id)
 }
+assert.equal(data.related.length, data.lessons.length)
+for (const group of data.related)
+  for (const id of group.split(' '))
+    assert(
+      data.atlas.some((o) => o.id === id),
+      id,
+    )
 for (const id of ids) {
+  if (data.diagrams.has(id) || data.atlas.find((o) => o.id === id)?.reference) continue
   for (const dir of ['media', 'thumb']) {
     const src = path.join(root, dir, id + '.webp')
     assert.equal(fs.readFileSync(src).toString('ascii', 8, 12), 'WEBP', src)

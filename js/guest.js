@@ -1,4 +1,4 @@
-const faces = ['earth', 'moon', 'saturn', 'jupiter', 'mars', 'neptune']
+const faces = ['earth', ...atlas.map((o) => o.id).filter((id) => id !== 'earth')]
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';')
 function area(code) {
   try {
@@ -10,7 +10,9 @@ function area(code) {
 async function guestAPI(path, body) {
   const res = await fetch(
     '/api/guestbook/' + path,
-    body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {},
+    body
+      ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+      : {},
   )
   const data = await res.json()
   if (!res.ok) throw new Error(data.error)
@@ -24,23 +26,28 @@ function guestPage() {
  <div class="guestCols"><div class="feed"><div class="filter"><select id="areas" aria-label="${g('regions')}"><option>${g('all')}</option></select><button id="refresh">${g('reload')}</button><a href="#guest" id="compose">${g('new')}</a></div>
  <div id="posts" aria-live="polite">···</div><button id="older" class="outline" hidden>${g('more')}</button></div>
  <form id="write" class="skySettings"><h2>${g('new')}</h2><button type="button" id="cancelReply" hidden></button>
- <fieldset><legend>${g('avatar')}</legend>${faces.map((id, i) => `<label><input type="radio" name="avatar" value="${id}" aria-label="${esc(entry(getObj(id)).name)}" ${i === 0 ? 'checked' : ''}><img src="thumb/${id}.webp" alt=""></label>`).join('')}</fieldset>
+ <fieldset><legend>${g('avatar')}</legend>${faces.map((id, i) => `<label><input type="radio" name="avatar" value="${id}" aria-label="${esc(entry(getObj(id)).name)}" ${i === 0 ? 'checked' : ''}><img loading="lazy" title="${esc(entry(getObj(id)).name)}" src="${illustration(id)}" alt=""></label>`).join('')}</fieldset>
  <label>${g('nickname')}<input name="nickname" required maxlength="24" autocomplete="nickname"></label>
  <label>${g('message')}<textarea required name="body" maxlength="280" rows="4" dir="auto"></textarea><small id="length">0 / 280</small></label>
  <label class="opt"><input type="checkbox" name="share">${g('share')}</label>
  <label class="opt"><input type="checkbox" name="consent" required>${g('privacy')}</label>
  <div id="cf-check"></div><button class="primary" disabled>${g('send')} ${icon('arrow')}</button><div id="sent" role="status"></div>
- </form></div></div>`
+ </form></div></div><details id="archive"><summary>${t('往期留言', 'Archive')}</summary><div></div></details>`
   )
 }
-function message(m) {
+function message(m, archived = false) {
   const avatar = faces.includes(m.avatar) ? m.avatar : 'moon'
   const date = new Date(m.created * 1000).toLocaleString(lang, { dateStyle: 'medium', timeStyle: 'short' })
   const code = m.region
-  return `<article class="post"><div class="author"><img src="thumb/${avatar}.webp" alt=""><div><b dir="auto">${esc(m.name)}</b><br><time>${date}</time></div><small>#${String(m.id).padStart(5, '0')}</small></div>
+  return `<article class="post" data-post="${m.id}"><div class="author"><img src="${illustration(avatar)}" alt=""><div><b dir="auto">${esc(m.name)}</b><br><time>${date}</time></div><small>#${String(m.id).padStart(5, '0')}</small></div>
  ${m.parent ? `<small>↳ #${m.parent} · ${esc(m.replyName || '')}</small>` : ''}<p dir="auto">${esc(m.body)}</p>
- <div class="postBar">${code ? `<button data-region="${esc(code)}">${g('ip')} · ${esc(area(code))}</button>` : ''}
- <button data-like="${m.id}" aria-label="${g('like')}">♡ ${m.likes}</button><button data-reply="${m.parent || m.id}">${g('reply')}</button></div></article>`
+ ${
+   archived
+     ? '<small>♡ ' + (m.likes || 0) + ' · ' + (code ? esc(area(code)) : '') + '</small>'
+     : `<div class="postBar">${code ? `<button data-region="${esc(code)}">${g('ip')} · ${esc(area(code))}</button>` : ''}
+ <button data-like="${m.id}" aria-label="${g('like')}">♡ ${m.likes}</button><button data-reply="${m.parent || m.id}">${g('reply')}</button></div>`
+ }
+ ${m.replies?.length ? `<details open><summary>${g('reply')} · ${m.replies.length}</summary>${m.replies.map((r) => message(r, archived)).join('')}</details>` : ''}</article>`
 }
 function drawRegions(counts, region) {
   const active = counts.filter((o) => o.region && o.n > 0).sort((a, b) => b.n - a.n)
@@ -71,6 +78,21 @@ function drawRegions(counts, region) {
 }
 let destroyGuest = () => {}
 function initGuest() {
+  $('#archive').ontoggle = async function () {
+    if (!this.open || this.dataset.loaded) return
+    const target = this.querySelector('div')
+    target.textContent = '…'
+    try {
+      const all = await guestAPI('archive.json')
+      const groups = new Map()
+      for (const m of all) if (!m.parent) groups.set(m.id, { ...m, replies: [] })
+      for (const m of all.reverse()) if (m.parent) groups.get(m.parent)?.replies.push(m)
+      target.innerHTML = [...groups.values()].map((m) => message(m, true)).join('') || '0'
+      this.dataset.loaded = '1'
+    } catch {
+      target.textContent = g('offline')
+    }
+  }
   const host = $('#guest'),
     form = $('#write'),
     fields = form.elements,
@@ -217,8 +239,35 @@ function initGuest() {
       const published = res.status === 'public'
       alertBox.textContent = '#' + res.id + ' · ' + g(published ? 'published' : 'sent')
       if (published) {
-        region = ''
-        load()
+        const thread = reply && list.querySelector('[data-post="' + reply + '"]')
+        if (thread) {
+          let replies = thread.querySelector('details')
+          if (!replies) {
+            replies = document.createElement('details')
+            replies.innerHTML = '<summary></summary>'
+            thread.append(replies)
+          }
+          replies.open = true
+          replies.insertAdjacentHTML(
+            'beforeend',
+            message({
+              id: res.id,
+              name: fields.nickname.value,
+              avatar: fields.avatar.value,
+              body: fields.body.value,
+              created: Date.now() / 1000,
+              region: res.region,
+              parent: reply,
+              likes: 0,
+            }),
+          )
+          replies.querySelector('summary').textContent =
+            g('reply') + ' · ' + replies.querySelectorAll('article').length
+          replies.lastElementChild.scrollIntoView({ block: 'center' })
+        } else {
+          region = ''
+          load()
+        }
       }
       fields.body.value = ''
       fields.body.oninput()

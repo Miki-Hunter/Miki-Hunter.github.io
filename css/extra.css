@@ -1,0 +1,87 @@
+#write fieldset {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
+  max-height: 178px;
+  overflow: auto;
+  min-width: 0;
+}
+#write fieldset img,
+.author img {
+  object-fit: cover;
+}
+.post details,
+.notes details,
+#archive {
+  margin: 1rem 0;
+  padding: 1rem;
+  border-left: 2px solid #64cce5;
+  background: #88bdff08;
+}
+.post details .post {
+  padding: 12px 0;
+}
+summary {
+  cursor: pointer;
+}
+.notes {
+  max-width: 850px;
+  line-height: 1.85;
+  margin: 3rem auto;
+}
+.arena {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+}
+.arena button {
+  flex: 1 1 128px;
+  max-width: 340px;
+  padding: 16px;
+  border: 1px solid #8ddfff52;
+  border-radius: 18px;
+  background: #0c182c;
+  color: white;
+  overflow-wrap: anywhere;
+}
+.arena button:hover,
+.arena button:focus-visible {
+  border-color: #81efff;
+}
+.arena img,
+#round > .photo {
+  width: 100%;
+  height: clamp(110px, 18vw, 220px);
+  object-fit: contain;
+  display: block;
+  margin: 0 auto 18px;
+}
+#round {
+  text-align: center;
+  margin: 36px auto;
+  max-width: 800px;
+  line-height: 1.8;
+}
+#round p {
+  margin: 24px auto;
+}
+.tabs {
+  flex-wrap: wrap;
+}
+.reading .grid .card img {
+  margin: 0;
+}
+.legend,
+.notes,
+.post {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  .arena button {
+    padding: 9px;
+    flex-basis: 90px;
+  }
+  .arena img {
+    height: 80px;
+  }
+}
