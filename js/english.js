@@ -240,16 +240,20 @@ function entry(item) {
   const [distance, where, lead, body, more] = item.au
     ? [item.distance, item.au < 2 ? 'Rocky planet' : item.au < 10 ? 'Gas giant' : 'Ice giant', ...fields]
     : fields
-  if (item.extra)
+  if (item.extra) {
+    const measure = distance.split(' · ')
+    const unit = measure.length > 1 ? localize(measure[0]) + ' · ' + measure[1] : distance
+    const line = lead.includes(' · ') ? localize(where) + ' · ' + item.code : localize(lead)
     return {
       ...item,
       name: localize(name),
-      distance,
-      where,
-      lead,
-      body,
-      more,
+      distance: unit,
+      where: localize(where),
+      lead: line,
+      body: localize(body),
+      more: /^(P ≈ |V\/V⊕)/.test(more) ? more : localize(more),
       cat: localize(categories[item.cat]),
     }
+  }
   return translateObject({ ...item, name, distance, where, lead, body, more, cat: categories[item.cat] })
 }

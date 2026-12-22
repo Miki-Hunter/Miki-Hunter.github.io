@@ -57,3 +57,11 @@ END;
 CREATE TABLE IF NOT EXISTS operations(id INTEGER PRIMARY KEY, notified INTEGER DEFAULT 0,retry INTEGER DEFAULT 0,version TEXT DEFAULT '');
 INSERT OR IGNORE INTO operations(id) VALUES(1);
 CREATE INDEX IF NOT EXISTS top_posts ON messages(status,parent,id);
+
+CREATE TABLE IF NOT EXISTS scores(
+ mode INTEGER NOT NULL CHECK(mode BETWEEN 0 AND 2),
+ pilot TEXT NOT NULL,
+ points INTEGER NOT NULL CHECK(points>0),
+ recorded INTEGER NOT NULL,
+ PRIMARY KEY(mode,pilot)
+);

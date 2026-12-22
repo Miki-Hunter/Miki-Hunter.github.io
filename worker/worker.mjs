@@ -1,3 +1,4 @@
+import '../js/mission.js'
 import { archiveResponse, alertModerator, maintenance } from './services.mjs'
 const prefix = '/api/guestbook/'
 const origin = 'https://fly2sun.eu.org'
@@ -269,11 +270,55 @@ async function admin(data, env) {
   } else return bad('invalid')
   return json({ ok: true })
 }
+const boardsKey = origin + prefix + 'scores'
+async function standings(db, cacheable) {
+  const cache = globalThis.caches?.default
+  if (cacheable) {
+    const hit = await cache?.match(boardsKey)
+    if (hit) return hit
+    if (!(await allow(db, 'board', 1500))) return bad('quota', 429)
+  }
+  const entries = (
+    await db.prepare('SELECT mode,pilot,points FROM scores ORDER BY mode, points DESC, recorded, pilot').all()
+  ).results
+  const res = json({ entries })
+  if (cacheable) {
+    res.headers.set('Cache-Control', 'public, max-age=60')
+    await cache?.put(boardsKey, res.clone()).catch(() => {})
+  } else await cache?.delete(boardsKey).catch(() => {})
+  return res
+}
+async function submitScore(data, env) {
+  const { mode, log, device } = data
+  if (typeof device !== 'string' || !/^[a-f0-9]{32}$/.test(device)) return bad('invalid')
+  const points = globalThis.Flight.replay(mode, log)
+  if (!points) return bad('invalid')
+  const id = await fingerprint('flight:' + device, env.PEPPER)
+  const pilot = Array.from(from64(id).slice(0, 4), (v) => v.toString(16).padStart(2, '0'))
+    .join('')
+    .toUpperCase()
+  const db = env.DB
+  await db.batch([
+    db
+      .prepare(
+        'INSERT INTO scores(mode,pilot,points,recorded) VALUES(?,?,?,?) ON CONFLICT(mode,pilot) DO UPDATE SET points=excluded.points,recorded=excluded.recorded WHERE excluded.points>scores.points',
+      )
+      .bind(mode, pilot, points, now()),
+    db
+      .prepare(
+        'DELETE FROM scores WHERE mode=? AND pilot NOT IN (SELECT pilot FROM scores WHERE mode=? ORDER BY points DESC,recorded,pilot LIMIT 5)',
+      )
+      .bind(mode, mode),
+  ])
+  const { entries } = await (await standings(db, false)).json()
+  return json({ entries, pilot, points })
+}
 async function handle(req, env, ctx) {
   const url = new URL(req.url)
   if (!url.pathname.startsWith(prefix)) return bad('not_found', 404)
   const path = url.pathname.slice(prefix.length)
   if (req.method === 'GET' && path === 'archive.json') return archiveResponse(env)
+  if (req.method === 'GET' && path === 'scores') return standings(env.DB, true)
   if (req.method === 'GET' && path === 'feed') return feed(env.DB, url, env)
   if (
     req.method !== 'POST' ||
@@ -289,7 +334,7 @@ async function handle(req, env, ctx) {
     if (!(await allow(env.DB, 'admin', 750))) return bad('quota', 429)
     return admin(data, env)
   }
-  if (!['post', 'like'].includes(path)) return bad('not_found', 404)
+  if (!['post', 'like', 'score'].includes(path)) return bad('not_found', 404)
   const ip = req.headers.get('CF-Connecting-IP')
   if (!ip || !env.PEPPER || !env.IP_KEY) return bad('offline', 503)
   const client = await fingerprint('abuse:' + ip, env.PEPPER),
@@ -323,8 +368,9 @@ async function handle(req, env, ctx) {
     const check = await verified.json()
     if (!check.success || check.hostname !== 'fly2sun.eu.org' || check.action !== 'guestbook')
       return bad('verify', 403)
-  } else if (!Number.isSafeInteger(data.id)) return bad('invalid')
-  if (!(await allow(db, path, path === 'like' ? 1200 : 200))) return bad('quota', 429)
+  } else if (path === 'like' && !Number.isSafeInteger(data.id)) return bad('invalid')
+  if (!(await allow(db, path, path === 'like' ? 1200 : path === 'score' ? 400 : 200)))
+    return bad('quota', 429)
   const [block, rate] = await db.batch([
     db.prepare('SELECT 1 FROM blocks WHERE client=? AND until_time>?').bind(client, time),
     db
@@ -335,6 +381,7 @@ async function handle(req, env, ctx) {
   ])
   if (block.results.length) return bad('denied', 403)
   if (rate.results[0].hits > 20) return bad('rate', 429)
+  if (path === 'score') return submitScore(data, env)
   if (path === 'like') {
     const voter = await fingerprint('like:' + data.id + ':' + ip, env.PEPPER)
     const [, n] = await db.batch([

@@ -41,7 +41,7 @@ lunarclipse|月食|Lunar eclipses|moon earth sun|~5.1°|moon/eclipses/|为什么
     more,
     url,
     extra: true,
-    reference: pic,
+    reference: credits[id] ? null : pic,
   })
   english[id] = [title, scale, title, question, detail, example]
   lessons.push([
@@ -51,6 +51,66 @@ lunarclipse|月食|Lunar eclipses|moon earth sun|~5.1°|moon/eclipses/|为什么
     [title, question, detail, summary, 'Check the scale', example],
   ])
   related.push(ids + ' ' + id)
+}
+// Match each lesson with the observation discussed in the text.
+for (const [i, id] of [
+  'bh',
+  'heic0506a',
+  'heic1501a',
+  'weic2209a',
+  'trappist',
+  'dark',
+  'cmbfield',
+  'mars',
+  'jupiter',
+  'rings',
+  'vesta',
+  'pluto',
+  'hale',
+  'wind',
+  'moon',
+  'sn',
+  'transits',
+  'mars',
+  'solarclipse',
+  'lunarclipse',
+].entries()) {
+  lessons[i][0] = id
+}
+const captionText = {
+  bh: [
+    '事件视界望远镜重建的人马座 A* 毫米波影像。',
+    'Millimetre radio image of Sagittarius A* reconstructed by the Event Horizon Telescope.',
+  ],
+  dark: [
+    '子弹星系团。粉色表示 X 射线气体，蓝色表示从引力透镜推算的质量分布。',
+    'Bullet Cluster. Pink traces gas emitting X rays. Blue shows mass inferred from gravitational lensing.',
+  ],
+  cmbfield: [
+    '普朗克卫星的全天微波背景温度起伏图，色差经过放大。',
+    'Planck map of microwave background temperature fluctuations across the sky, with exaggerated colour differences.',
+  ],
+  siriusb: [
+    '左下方暗点是白矮星天狼星 B，明亮的是天狼星 A。',
+    'The faint point at lower left is the white dwarf Sirius B. The bright star is Sirius A.',
+  ],
+  betel: [
+    '欧洲南方天文台甚大望远镜记录的参宿四变暗前后对比。',
+    'Betelgeuse before and during its dimming, observed with the Very Large Telescope.',
+  ],
+  wind: ['阿波罗十一号月面太阳风收集实验。', 'Apollo 11 solar wind collection experiment on the Moon.'],
+  sn: [
+    '星系 NGC 4526 边缘的亮点是 Ia 型超新星 SN 1994D。',
+    'The bright point near the edge of galaxy NGC 4526 is the Type Ia supernova SN 1994D.',
+  ],
+  transits: [
+    '太阳动力学天文台记录的 2012 年金星凌日。',
+    'The 2012 transit of Venus observed by the Solar Dynamics Observatory.',
+  ],
+  pulsar: [
+    '蟹状星云中心脉冲星周围的可见光与 X 射线合成图。',
+    'Combined optical and X ray view around the pulsar at the centre of the Crab Nebula.',
+  ],
 }
 const illustration = (id) => picture(getObj(id)?.reference || id)
 function fieldNotes(o) {

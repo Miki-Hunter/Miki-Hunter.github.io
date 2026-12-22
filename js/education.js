@@ -80,34 +80,3 @@ N|北|북|N|N|N
 E|東|동|E|E|O
 S|南|남|S|S|S
 `)
-function paragraph(prefix, variants) {
-  phrases.set(prefix.slice(0, 24), variants.split('|'))
-}
-paragraph(
-  'Zenith at center, horizon',
-  '中心が天頂、外周が地平線。北を向いて頭上に掲げます。J2000座標、4.8等まで。太陽・月・惑星や地形は省略。月相は約1日の誤差があります。|중심은 천정, 바깥은 지평선입니다. 북쪽을 보고 머리 위로 올리세요. J2000 기준 4.8등급까지이며 해·달·행성과 지형은 생략합니다. 월상은 약 하루 오차가 있습니다.|Zénith au centre, horizon au bord. Face au nord, tenez la carte au-dessus de vous. J2000, magnitude 4,8, sans Soleil, Lune, planètes ni relief. Phase lunaire à un jour près.|Cenit en el centro, horizonte al borde. Mira al norte con el mapa sobre la cabeza. J2000 hasta magnitud 4,8, sin Sol, Luna, planetas ni relieve. Fase lunar con margen de un día.|Zenit in der Mitte, Horizont am Rand. Nach Norden schauen und Karte über den Kopf halten. J2000 bis Größe 4,8, ohne Sonne, Mond, Planeten und Gelände. Mondphase etwa auf einen Tag genau.',
-)
-paragraph(
-  'Check cloud cover and moonlight',
-  '天気と月相を確認し、仲間と安全で暗い場所へ。画面を暗くして20〜30分目を慣らします。|날씨와 월상을 확인하고 일행과 안전하고 어두운 곳으로 가세요. 화면을 어둡게 하고 20~30분 적응하세요.|Vérifiez les nuages et la Lune. Partez à plusieurs dans un lieu sûr et sombre. Baissez la luminosité et attendez 20 à 30 minutes.|Comprueba nubes y Luna. Ve acompañado a un lugar oscuro y seguro. Baja el brillo y espera 20–30 minutos.|Wolken und Mond prüfen. Gemeinsam einen sicheren dunklen Ort aufsuchen. Bildschirm dimmen und 20–30 Minuten warten.',
-)
-paragraph(
-  'Learn bright stars with your eyes',
-  '明るい星から探し、双眼鏡で星団へ。太陽を直視しないでください。専用の対物フィルターなしで望遠鏡やカメラを太陽に向けないでください。|밝은 별부터 찾고 쌍안경으로 성단을 보세요. 태양을 직접 보거나 전용 전면 필터 없이 망원경이나 카메라를 태양으로 향하지 마세요.|Repérez les étoiles puis les amas aux jumelles. Ne regardez jamais directement le Soleil et ne pointez aucun instrument vers lui sans filtre solaire frontal adapté.|Busca estrellas y luego cúmulos con prismáticos. Nunca mires directamente al Sol ni apuntes instrumentos sin filtro solar frontal adecuado.|Erst helle Sterne, dann Sternhaufen mit dem Fernglas suchen. Nie direkt in die Sonne schauen oder Optik ohne geeigneten Objektivsonnenfilter auf sie richten.',
-)
-paragraph(
-  'At mid-northern latitudes',
-  '北半球の中緯度でオリオンの帯を南東に延ばすとシリウスです。ベテルギウス、プロキオンと冬の大三角を作ります。北京12月21日22時で探しましょう。|북반구 중위도에서 오리온 허리띠를 남동쪽으로 연장하면 시리우스입니다. 베텔게우스, 프로키온과 겨울철 대삼각형을 만듭니다. 베이징 12월 21일 22시로 설정하세요.|Aux latitudes moyennes nord, prolongez la ceinture d’Orion au sud-est vers Sirius. Avec Bételgeuse et Procyon, elle forme le triangle d’hiver. Essayez Pékin le 21 décembre à 22 h.|En latitudes medias del norte sigue el cinturón de Orión al sureste hasta Sirio. Con Betelgeuse y Proción forma el triángulo de invierno. Prueba Pekín el 21 de diciembre a las 22 h.|In mittleren nördlichen Breiten führt Orions Gürtel südöstlich zu Sirius. Mit Beteigeuze und Prokyon bildet er das Winterdreieck. Peking am 21. Dezember um 22 Uhr einstellen.',
-)
-paragraph(
-  'The Geminids peaked around',
-  'ふたご座流星群の極大は12月13〜14日頃。肉眼で広く空を見ます。満月は24日01:28 UTC。|쌍둥이자리 유성우는 12월 13~14일 절정이었습니다. 맨눈으로 넓게 보세요. 보름은 24일 01:28 UTC입니다.|Pic des Géminides vers les 13–14 décembre. Observez à l’œil nu. Pleine lune le 24 à 01 h 28 UTC.|Máximo de las Gemínidas el 13–14 de diciembre. Observa a simple vista. Luna llena el 24 a las 01:28 UTC.|Geminidenmaximum um den 13.–14. Dezember. Mit bloßem Auge beobachten. Vollmond am 24. um 01:28 UTC.',
-)
-paragraph(
-  'An independently maintained',
-  '多言語天文サイト。2026年12月21日確認。距離と星図は概算で航法には使えません。言語と保存項目はブラウザ内に記録します。|다국어 천문 사이트. 2026년 12월 21일 확인. 거리와 성도는 근삿값이며 항법용이 아닙니다. 언어와 즐겨찾기는 브라우저에 저장됩니다.|Site multilingue vérifié le 21 décembre 2026. Distances approximatives, carte impropre à la navigation. Langue et favoris restent dans le navigateur.|Sitio multilingüe revisado el 21 de diciembre de 2026. Distancias aproximadas y mapa no apto para navegación. Idioma y favoritos se guardan en el navegador.|Mehrsprachige Astronomieseite, Stand 21.12.2026. Ungefähre Entfernungen. Karte nicht zur Navigation. Sprache und Merkliste bleiben im Browser.',
-)
-paragraph(
-  'The spiral and black hole',
-  '渦巻銀河とブラックホールはAI想像図。太陽系はテクスチャで描画。観測写真は圧縮・トリミング済み。|나선 은하와 블랙홀은 AI 상상도입니다. 태양계는 렌더링했으며 관측 사진은 압축 및 자르기 처리했습니다.|La spirale et le trou noir sont des illustrations IA. Les planètes sont des rendus. Les observations sont compressées et recadrées.|La espiral y el agujero negro son imágenes de IA. Los planetas son recreaciones. Las observaciones están comprimidas y recortadas.|Spirale und Schwarzes Loch sind KI-Bilder, Planeten gerendert. Aufnahmen wurden komprimiert und zugeschnitten.',
-)

@@ -28,43 +28,6 @@ summary {
   line-height: 1.85;
   margin: 3rem auto;
 }
-.arena {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  justify-content: center;
-}
-.arena button {
-  flex: 1 1 128px;
-  max-width: 340px;
-  padding: 16px;
-  border: 1px solid #8ddfff52;
-  border-radius: 18px;
-  background: #0c182c;
-  color: white;
-  overflow-wrap: anywhere;
-}
-.arena button:hover,
-.arena button:focus-visible {
-  border-color: #81efff;
-}
-.arena img,
-#round > .photo {
-  width: 100%;
-  height: clamp(110px, 18vw, 220px);
-  object-fit: contain;
-  display: block;
-  margin: 0 auto 18px;
-}
-#round {
-  text-align: center;
-  margin: 36px auto;
-  max-width: 800px;
-  line-height: 1.8;
-}
-#round p {
-  margin: 24px auto;
-}
 .tabs {
   flex-wrap: wrap;
 }
@@ -73,15 +36,231 @@ summary {
 }
 .legend,
 .notes,
-.post {
+.post,
+.reading,
+.object,
+.consoleGrid,
+.lessons a,
+.credits,
+.sources a {
   overflow-wrap: anywhere;
 }
-@media (max-width: 600px) {
-  .arena button {
-    padding: 9px;
-    flex-basis: 90px;
+.reading > .photo,
+.bigPhoto .photo {
+  object-fit: contain;
+  background: #02050b;
+}
+.reading > h2 {
+  margin: 2em 0 0.7em;
+  font-size: clamp(22px, 3vw, 32px);
+}
+.modelPanel {
+  background: linear-gradient(110deg, #102438, #0c1423);
+  border-radius: 18px;
+  border: 1px solid #38688c;
+  padding: clamp(18px, 3vw, 34px);
+  margin: 2rem 0;
+  line-height: 1.7;
+}
+.modelPanel h3,
+#missions h3 {
+  color: #93dbff;
+  margin: 0 0 12px;
+}
+.modelPanel div,
+.modelPanel output {
+  color: #ffdc99;
+  letter-spacing: 0.02em;
+  font: 500 clamp(16px, 2vw, 22px)/1.9 monospace;
+}
+.modelPanel input,
+#controls input {
+  width: 100%;
+  accent-color: #7ce8e0;
+  cursor: pointer;
+  min-height: 32px;
+}
+#missions button[hidden] {
+  display: none;
+}
+.switcher,
+.run,
+#controls {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.switcher {
+  margin: 0 0 20px;
+}
+.switcher button,
+#controls button {
+  padding: 13px 16px;
+  border: 1px solid #304766;
+  color: #c7dbf4;
+  border-radius: 14px;
+  background: #0e1725;
+  transition: background 0.15s;
+}
+.switcher button span {
+  font: 13px monospace;
+  color: #78f3de;
+  margin-right: 6px;
+}
+.switcher button[aria-pressed='true'],
+#controls button:active {
+  border-color: #76ffdb;
+  background: #153532;
+  color: #fff;
+}
+.consoleGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 2.4fr) minmax(235px, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.consoleGrid > section,
+.consoleGrid aside {
+  min-width: 0;
+  padding: 16px;
+  border-radius: 22px;
+  border: 1px solid #22344d;
+  background: #0a101c;
+}
+.consoleGrid aside {
+  line-height: 1.65;
+  padding: 22px;
+}
+.consoleGrid h2 {
+  font-size: clamp(21px, 2vw, 28px);
+  margin: 0;
+}
+.consoleGrid p {
+  color: #cbd7e5;
+  line-height: 1.75;
+  margin: 0.65em 0 1em;
+}
+.consoleGrid .note {
+  font-size: 13px;
+  color: #a0b3c9;
+}
+.display {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #060c19;
+}
+.display canvas {
+  width: 100%;
+  display: block;
+  touch-action: none;
+  cursor: crosshair;
+}
+.display canvas:focus-visible {
+  outline: 2px solid #8bd4ed;
+  outline-offset: -3px;
+}
+.hud {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  padding: 1.2% 3%;
+  font: 500 clamp(11px, 1.35vw, 16px) monospace;
+  color: #dff;
+  pointer-events: none;
+  text-align: right;
+  text-shadow: 1px 1px 3px #000;
+}
+#controls {
+  margin: 14px 0;
+  justify-content: center;
+}
+#controls button {
+  flex: 1;
+  min-height: 50px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  color: #8ff5dd;
+}
+#controls label {
+  flex: 1;
+  min-width: 100px;
+  line-height: 1.5;
+}
+#controls output {
+  display: inline;
+  color: #8ff5dd;
+  font-size: 16px;
+}
+#leaders {
+  padding: 0;
+  list-style: none;
+  line-height: 2.1;
+  font: 16px/2.2 monospace;
+}
+#leaders li {
+  padding: 0 10px;
+  border-bottom: 1px solid #21324a;
+}
+#leaders b {
+  color: #ffd08d;
+  float: right;
+}
+#leaders .mine {
+  background: #173541;
+  color: #76ffdb;
+}
+#records,
+#report {
+  font-variant-numeric: tabular-nums;
+  color: #ffcd90;
+}
+#report:empty {
+  display: none;
+}
+.run button {
+  flex: 1;
+  justify-content: center;
+}
+@media (max-width: 850px) {
+  .consoleGrid {
+    grid-template-columns: 1fr;
   }
-  .arena img {
-    height: 80px;
+  .switcher button {
+    flex: 1;
+    padding: 10px 5px;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+  }
+  .switcher span {
+    display: block;
+    margin-bottom: 6px;
+  }
+  .consoleGrid > section {
+    padding: 8px;
+  }
+  #missions .run button {
+    font-size: 14px;
+    padding: 9px 12px;
+  }
+  .run {
+    gap: 7px;
+  }
+  .consoleGrid {
+    gap: 14px;
+  }
+  #controls {
+    margin: 9px 0;
+  }
+}
+@media (max-height: 530px) and (orientation: landscape) {
+  .display {
+    max-width: calc((100svh - 155px) * 1.71);
+    margin: auto;
+  }
+  .consoleGrid > section {
+    scroll-margin-top: 65px;
   }
 }

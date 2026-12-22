@@ -144,4 +144,26 @@ assert.equal((await request('feed')).items.length, 0)
 assert.equal(db.prepare('SELECT n FROM capacity').get().n, 0)
 db.exec("UPDATE quotas SET used=7500 WHERE bucket LIKE '%:feed'")
 assert.equal((await request('feed')).error, 'quota')
+const score = { device: 'a'.repeat(32), mode: 1, points: 9999999, log: [60, 97] }
+assert.equal((await request('score', score)).points, 4093)
+assert.equal((await request('score', { ...score, log: [60, 900] })).error, 'invalid')
+assert.equal(
+  (
+    await request('score', {
+      ...score,
+      mode: 0,
+      log: [
+        [0, 4],
+        [0, 6],
+      ],
+    })
+  ).error,
+  'invalid',
+)
+for (let i = 1; i <= 6; i++)
+  await request('score', { ...score, device: String(i).repeat(32) }, false, '192.0.2.' + i)
+const board = (await request('scores')).entries
+assert.equal(board.length, 5)
+assert(board.every((x) => x.points === 4093 && x.pilot.length === 8 && !x.device))
+console.log('PASS: server replay and top five')
 console.log('PASS: validation, moderation, encryption, feed, reply, likes, deletion, IP expiry and budget')

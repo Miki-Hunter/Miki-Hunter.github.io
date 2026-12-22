@@ -7,9 +7,6 @@ Comets|彗星|혜성|Comètes|Cometas|Kometen
 Dwarf planets|準惑星|왜행성|Planètes naines|Planetas enanos|Zwergplaneten
 Physics|物理|물리|Physique|Física|Physik
 Archive|アーカイブ|기록|Archives|Archivo|Archiv
-Larger radius|半径が大きい|더 큰 반지름|Plus grand rayon|Mayor radio|Größerer Radius
-Longer orbit period|公転周期が長い|공전 주기가 긴 것|Période plus longue|Periodo más largo|Längere Umlaufzeit
-Identify|名前を当てる|이름 맞히기|Identifier|Identificar|Erkennen
 Play|開始|시작|Jouer|Jugar|Spielen
 `)
 Object.assign(categories, {
@@ -36,22 +33,37 @@ const kinds = {
   恒星: ['特征', 'Signature', science + 'universe/stars/types/'],
   物理与天象: ['尺度', 'Scale', science + 'universe/'],
 }
-const diagrams = new Map()
-function plate(id, k) {
-  const seed = [...id].reduce((n, c) => n * 31 + c.charCodeAt(0), 0) >>> 0
-  const hue = seed % 360,
-    rock = k === '小行星',
-    star = k === '恒星',
-    comet = k === '彗星'
-  const marks = Array.from(
-    { length: 32 },
-    (_, i) =>
-      `<circle cx="${220 + ((seed + i * 71) % 360)}" cy="${120 + (((seed % 43) + i * 113) % 340)}" r="${4 + ((i * 11 + seed) % 25)}" fill="#001224" opacity=".18" stroke="#fff"/>`,
-  ).join('')
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600"><defs><radialGradient id="g" cx="28%" cy="23%" r="77%"><stop stop-color="#fff"/><stop offset=".48" stop-color="hsl(${hue},55%,61%)"/><stop offset="1" stop-color="#071125"/></radialGradient><clipPath id="p"><circle cx="400" cy="300" r="190"/></clipPath></defs><rect width="800" height="600" fill="#040a16"/>${comet ? '<path fill="#67bfff" opacity=".6" d="M210 362 Q470 260 800 180 L800 0Z"/><circle cx="210" cy="360" r="57" fill="url(#g)"/>' : `<g transform="rotate(${seed % 150} 400 300)"><ellipse cx="400" cy="300" rx="350" ry="96" stroke="#9deaff" fill="none"/><g clip-path="url(#p)">${rock ? '<path d="M200 312 L302 149 480 130 580 286 478 448 240 420Z" fill="url(#g)"/>' : '<circle cx="400" cy="300" r="190" fill="url(#g)"/>'}${star ? '' : marks}</g></g>`}</svg>`
-  diagrams.set(id, 'data:image/svg+xml,' + encodeURIComponent(svg))
+// Use numeric ephemeris identifiers in every language.
+for (const [i, id] of [
+  'sun',
+  'moon',
+  'mercury',
+  'venus',
+  'earth',
+  'mars',
+  'jupiter',
+  'saturn',
+  'uranus',
+  'neptune',
+  'weic2323a',
+  'potw1343a',
+].entries()) {
+  atlas.find((o) => o.id === id).code = [
+    '10',
+    '301',
+    '199',
+    '299',
+    '399',
+    '499',
+    '599',
+    '699',
+    '799',
+    '899',
+    '502',
+    'GJ 551',
+  ][i]
 }
-const picture = (id, full = false) => diagrams.get(id) || (full ? 'media/' : 'thumb/') + id + '.webp'
+const picture = (id, full = false) => (full ? 'media/' : 'thumb/') + id + '.webp?v=obs1'
 for (const line of `
 主要卫星|mimas|土卫一|Mimas|198 km|0.942 d|土星|Saturn|赫歇尔撞击坑直径约为卫星本身的三分之一。它与土星环边缘的轨道周期近似整数比，反复的引力作用限制了环粒子的运动。|Herschel crater spans roughly a third of the moon. Repeated gravitational tugs at resonances constrain ring particles.
 主要卫星|io|木卫一|Io|1822 km|1.769 d|木星|Jupiter|轨道共振保持偏心率，潮汐反复揉搓岩石。火山把二氧化硫送上高空，逃逸物质沿木星磁场形成等离子体环。|Orbital resonance sustains eccentricity. Tidal flexing heats rock and volcanic ejecta feed a plasma torus around Jupiter.
@@ -133,5 +145,21 @@ for (const line of `
     explain,
     'Compare the measurements with the linked lesson. Sizes are approximate and orbital periods can vary with perturbations.',
   ]
-  plate(id, cat)
+  if (id === 'redshift') atlas[atlas.length - 1].reference = 'weic2209a'
+  if (id === 'bh') english[id][1] = 'Scale · ~4 × 10⁶ M☉'
+  if (cat === '主要卫星') {
+    const r = parseFloat(value),
+      h = parseFloat(code) * (code.endsWith('h') ? 1 : 24)
+    english[id][5] =
+      'V/V⊕ ≈ (R / 6371 km)³ ≈ ' +
+      Math.pow(r / 6371, 3).toPrecision(3) +
+      ' · ' +
+      'v ≈ 2πR / P ≈ ' +
+      ((2 * Math.PI * r) / h).toFixed(1) +
+      ' km/h'
+  }
+  if (['小行星', '彗星', '矮行星'].includes(cat)) {
+    const period = parseFloat((cat === '彗星' ? value : code).replace('~', ''))
+    english[id][5] = 'P ≈ ' + period + ' yr · a ≈ P²ᐟ³ ≈ ' + Math.pow(period, 2 / 3).toPrecision(3) + ' AU'
+  }
 }

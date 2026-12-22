@@ -1,6 +1,5 @@
 addWords(`
 Field notes|観測ノート|관측 노트|Notes d’observation|Notas de observación|Beobachtungsnotizen
-Eight rounds, 100 points each. Top five per game on this browser.|全8問、各100点。ゲーム別の上位5件をこのブラウザに保存。|8문제, 각 100점. 이 브라우저에 게임별 상위 5개를 저장합니다.|8 manches de 100 points. Les 5 meilleurs scores par jeu restent dans ce navigateur.|8 rondas de 100 puntos. Se guardan aquí los 5 mejores resultados por juego.|8 Runden à 100 Punkte. Dieser Browser speichert die besten 5 je Spiel.
 Rocky planets|地球型惑星|지구형 행성|Planètes telluriques|Planetas rocosos|Gesteinsplaneten
 Giant planets|巨大惑星|거대 행성|Planètes géantes|Planetas gigantes|Riesenplaneten
 Planetary rings|惑星の環|행성의 고리|Anneaux planétaires|Anillos planetarios|Planetenringe
@@ -21,96 +20,6 @@ Dark matter|暗黒物質|암흑 물질|Matière noire|Materia oscura|Dunkle Mate
 Cosmological redshift|宇宙論的赤方偏移|우주론적 적색편이|Décalage cosmologique|Corrimiento cosmológico|Kosmologische Rotverschiebung
 Microwave background|宇宙背景放射|우주 배경 복사|Fond diffus cosmologique|Fondo de microondas|Hintergrundstrahlung
 `)
-const contests = [
-  ['认星挑战', 'Identify'],
-  ['谁的半径更大？', 'Larger radius'],
-  ['谁公转更慢？', 'Longer orbit period'],
-]
-function gamePage() {
-  return (
-    title(
-      '星际游戏',
-      'Games',
-      t(
-        '每轮 8 题，答对得 100 分。各项前五名保存在本机浏览器。',
-        'Eight rounds, 100 points each. Top five per game on this browser.',
-      ),
-    ) +
-    '<div class="arena">' +
-    contests
-      .map(
-        ([cn, eng], i) =>
-          `<button data-game="${i}">${photo(['heic0506a', 'jupiter', 'neptune'][i])}<strong>${t(cn, eng)}</strong></button>`,
-      )
-      .join('') +
-    '</div><section id="round" aria-live="polite"></section>'
-  )
-}
-function initGames() {
-  const box = $('#round')
-  const pick = (a) => a[Math.floor(Math.random() * a.length)]
-  document.querySelectorAll('[data-game]').forEach(
-    (b) =>
-      (b.onclick = () => {
-        const i = +b.dataset.game,
-          key = 'fly2sun.top.' + i,
-          field = i === 1 ? 'radius' : 'days'
-        let points = 0,
-          n = 0,
-          top = []
-        try {
-          top = JSON.parse(localStorage.getItem(key) || '[]').filter(Number.isFinite)
-        } catch {}
-        const pool = i ? planets : atlas.slice(0, 30)
-        const used = new Set()
-        function next() {
-          if (n === 8) {
-            top = [...top, points].sort((a, b) => b - a).slice(0, 5)
-            try {
-              localStorage.setItem(key, JSON.stringify(top))
-            } catch {
-              notify(t('仅本次访问有效', 'Saved for this visit only'))
-            }
-            box.innerHTML = `<h2>${points} / 800</h2><p>TOP 5 · ${top.join('　·　')}</p><button class="primary">${t('再来一轮', 'Play')}</button>`
-            box.querySelector('button').onclick = () => b.click()
-            return
-          }
-          const a = pick(pool.filter((x) => !used.has(x.id)))
-          used.add(a.id)
-          const choices = [a]
-          while (choices.length < (i ? 2 : 4)) choices.push(pick(pool.filter((x) => !choices.includes(x))))
-          const answer = i && choices[1][field] > a[field] ? choices[1] : a
-          for (let j = choices.length - 1; j; j--) {
-            const k = Math.floor(Math.random() * (j + 1))
-            ;[choices[j], choices[k]] = [choices[k], choices[j]]
-          }
-          box.innerHTML = `<h2>${++n}/8 · ${t(...contests[i])}</h2>${i ? '' : photo(a.id)}<div class="arena">${choices.map((x) => `<button>${i ? photo(x.id) : ''}${entry(x).name}</button>`).join('')}</div><p></p>`
-          box.querySelectorAll('button').forEach(
-            (button, j) =>
-              (button.onclick = () => {
-                const ok = choices[j] === answer
-                points += ok ? 100 : 0
-                box.querySelectorAll('button').forEach((el) => (el.disabled = true))
-                box.querySelector('p').innerHTML =
-                  (ok ? '✓ +100' : '× ' + entry(answer).name) +
-                  ' · ' +
-                  (i
-                    ? choices
-                        .map((x) => entry(x).name + ' ' + x[field] + (i === 1 ? ' km' : ' d'))
-                        .join(' / ')
-                    : entry(a).lead) +
-                  ' <button class="primary">→</button>'
-                const go = box.querySelector('p button')
-                go.onclick = next
-                go.focus()
-              }),
-          )
-        }
-        next()
-        box.scrollIntoView({ block: 'center' })
-      }),
-  )
-}
 for (const line of `
 1990.04|哈勃升空|Hubble launches|升到大气层外消除了视宁度限制，首批影像却暴露主镜球差。1993 年航天员安装校正光学系统，使在轨维修成为任务转折点。|Above the atmosphere, a mirror flaw still blurred images. Corrective optics installed in 1993 transformed the mission.|hubble
 1989.08|掠过海王星|Neptune flyby|旅行者二号借行星引力改变轨道，在最后一次行星近遇中记录大暗斑，又在海卫一发现喷流。一次飞掠留下了两类大气活动的证据。|Voyager 2 imaged a dark storm and plumes on Triton in its last planetary encounter.|voyager

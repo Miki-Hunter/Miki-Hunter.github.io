@@ -64,14 +64,14 @@ const jump = (url, title, cls = 'link') =>
 const section = (cn, eng, url) =>
   `<div class="sectionHead"><h2>${icon('star', 25)}${t(cn, eng)}${en ? '' : `<small>${eng}</small>`}</h2>${jump(url, t('查看全部', 'View all'))}</div>`
 const title = (cn, eng, desc) =>
-  `<div class="title"><div class="kicker">${icon('star', 18)}${en || cn === eng ? 'FLY2SUN' : eng}</div><h1>${t(cn, eng)}</h1><p>${desc}</p></div>`
+  `<div class="title"><div class="kicker">${icon('star', 18)}${en || cn === eng ? 'FLY2SUN' : eng}</div><h1>${cn === eng ? cn : t(cn, eng)}</h1><p>${desc}</p></div>`
 function chromeUI() {
   document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang
   const navItems = Object.entries(nav)
     .map(([k, v]) => `<a href="#${k}" ${k === route ? 'aria-current="page"' : ''}>${t(...v)}</a>`)
     .join('')
   $('header').innerHTML =
-    `<div class="bar wrap">${brand()}<nav>${navItems}</nav><div class="tools">${btn('search', 'search', t('搜索', 'Search'))}${btn('mark', 'saved', t('我的收藏', 'Bookmarks'))}<label class="language">${icon('globe', 18)}${lang.toUpperCase()}<select id="language" aria-label="Language / 语言">${Object.entries(
+    `<div class="bar wrap">${brand()}<nav>${navItems}</nav><div class="tools">${btn('search', 'search', t('搜索', 'Search'))}${btn('mark', 'saved', t('我的收藏', 'Bookmarks'))}<label class="language">${icon('globe', 18)}${lang.toUpperCase()}<select id="language" aria-label="${t('语言', 'Language')}">${Object.entries(
       languages,
     )
       .map(([id, label]) => `<option value="${id}" ${id === lang ? 'selected' : ''}>${label}</option>`)
@@ -83,8 +83,7 @@ const mark = (id) =>
   `<button class="ib bookmark ${saved.has(id) ? 'selected' : ''}" aria-label="${t('收藏', 'Bookmark')}" aria-pressed="${saved.has(id)}" data-save="${id}">${icon('mark', 18)}</button>`
 function photo(id, alt = '', full = false) {
   id = getObj(id)?.reference || id
-  const type = credits[id] || ['hole', 'galaxy'].includes(id) ? '' : ' model'
-  return `<img class="photo${type}" src="${picture(id, full)}" alt="${alt}" ${full ? '' : 'loading="lazy"'}>`
+  return `<img class="photo" src="${picture(id, full)}" alt="${alt}" ${full ? '' : 'loading="lazy"'}>`
 }
 const getObj = (id) => atlas.find((o) => o.id === id)
 function cards(items) {
@@ -113,19 +112,19 @@ const slides = [
 ]
 function heroArt() {
   const [id, cn, eng, url] = slides[slide]
-  return `<img class="heroImage ${slide > 1 ? 'sideArt' : ''}" src="media/${id}.webp" alt="${t(cn, eng)}${slide < 2 ? t(' · 艺术想象', ' · Illustration') : ''}" fetchpriority="high">`
+  return `<img class="heroImage ${slide > 1 ? 'sideArt' : ''}" src="media/${id}.webp" alt="${t(cn, eng)}${slide < 2 ? ' · ' + t('艺术想象', 'Illustration') : ''}" fetchpriority="high">`
 }
 function heroLabel() {
   const [, cn, eng, url] = slides[slide]
   return `<a class="caption" href="#${url}">${icon('aim', 19)}${t(cn, eng)}<span>${en ? localize(slide > 1 ? 'Telescope image' : 'Illustration') : eng}</span>${icon('up', 15)}</a>`
 }
 const sound = () =>
-  `<button class="audio ${audioCtx ? 'playing' : ''}" data-do="audio" aria-label="${t('首页环境音', 'Home ambient sound')}" aria-pressed="${!!audioCtx}">${icon('sound', 19)}${t('环境音', 'Audio')} <span>${audioCtx ? 'ON' : 'OFF'}</span></button>`
+  `<button class="audio ${audioCtx ? 'playing' : ''}" data-do="audio" aria-label="${t('首页环境音', 'Home ambient sound')}" aria-pressed="${!!audioCtx}">${icon('sound', 19)}${t('环境音', 'Audio')} <span>${audioCtx ? t('开', 'On') : t('关', 'Off')}</span></button>`
 function home() {
   return `<section class="hero">
  <div id="art">${heroArt()}</div><div class="glow"></div><div class="sparks" aria-hidden="true">${Array.from({ length: 35 }, (_, i) => `<i style="left:${(i * 73) % 99}%;top:${(i * 41) % 97}%;animation-delay:-${i * 0.37}s"></i>`).join('')}</div>
  <div class="wrap stage"><div class="intro">
- <div class="kicker"><b></b>${t('EXPLORE THE COSMOS', 'FLY2SUN  /  SPACE EXPLORER')}</div>
+ <div class="kicker"><b></b>${t('探索宇宙', 'FLY2SUN  /  SPACE EXPLORER')}</div>
  <h1>${t('奔赴星海', 'Into the<br> Cosmos')}</h1>
  <p>${t('从一颗行星，到千亿星系。<br>跟随光的足迹，回望 138 亿年的宇宙。', 'From a single planet to billions of galaxies.<br>Follow light back through 13.8 billion years.')}</p>
  <div class="actions">${jump('trip', t('开始漫游', 'Start journey'), 'primary')}<button data-do="random" class="outline">${icon('shuffle', 18)}${t('随机探索', 'Surprise me')}</button></div></div>
@@ -135,7 +134,7 @@ function home() {
  ${section('天体图鉴', 'Celestial Atlas', 'atlas')}${cards([deep[0], deep[1], getObj('saturn'), deep[2]])}
  <a class="pair" href="#object/heic1501a/compare"><div><div class="kicker">${icon('star', 18)} ${t('波段实验室', 'WAVELENGTH LAB')}</div><h2>${t('穿过尘埃，看见创生之柱', 'Through the Pillars of Creation')}</h2><p>${t('移动分界线，看看哈勃在可见光和近红外下拍到了什么。', 'Slide between Hubble’s visible and near-infrared views of the same pillars.')}</p><span class="link">${t('对照两种波长', 'Compare wavelengths')} ${icon('arrow', 18)}</span></div><div class="pairImg">${photo('heic1501b')}<div>${photo('heic1501a')}</div></div></a>
  ${section('天文课堂', 'Astronomy Lab', 'learn')}${articles(3)}
- <a class="skyPromo" href="#sky"><div><div class="kicker">${icon('star')} NIGHT SKY</div><h2>${t('今晚，抬头看什么？', 'What’s up tonight?')}</h2><p>${t('选择城市和时刻，打开你的星图。', 'Set your city and time to see the stars above you.')}</p></div>${icon('up', 32)}</a><a class="skyPromo guestPromo" href="#guest"><div><div class="kicker">${icon('star')} FLY2SUN · COMMUNITY</div><h2>${g('title')}</h2><p>${g('intro')}</p></div>${icon('up', 32)}</a></div>`
+ <a class="skyPromo" href="#sky"><div><div class="kicker">${icon('star')} ${t('观星指南', 'Night sky')}</div><h2>${t('今晚，抬头看什么？', 'What’s up tonight?')}</h2><p>${t('选择城市和时刻，打开你的星图。', 'Set your city and time to see the stars above you.')}</p></div>${icon('up', 32)}</a><a class="skyPromo guestPromo" href="#guest"><div><div class="kicker">${icon('star')} FLY2SUN · ${t('社区', 'Community')}</div><h2>${g('title')}</h2><p>${g('intro')}</p></div>${icon('up', 32)}</a></div>`
 }
 function cycle(dir) {
   slide = (slide + dir + slides.length) % slides.length
@@ -169,22 +168,23 @@ function gallery(cat) {
     cards(list)
   )
 }
+function imageInfo(id) {
+  const reference = getObj(id)?.reference
+  const caption = captionText[reference || id]
+  const who = reference ? entry(getObj(reference)).name + ' · ' : ''
+  return who + (caption ? t(...caption) + '<br>' : '')
+}
 function credit(id) {
-  if (getObj(id)?.reference) return t('关联天体 · ', 'Related object · ') + credit(getObj(id).reference)
-  if (diagrams.has(id))
-    return t(
-      'Fly2Sun · 图标示意，颜色与比例为设计效果',
-      'Fly2Sun · Symbolic artwork, arbitrary colors and scale',
-    )
-  if (credits[id]) return link(credits[id][1], credits[id][0])
-  if (id === 'hole' || id === 'galaxy')
-    return t('Fly2Sun · AI 艺术想象图', 'Fly2Sun · AI-generated illustration')
-  return (
-    t('示意渲染 · 纹理来自 ', 'Illustration · textures by ') +
-    link('https://www.solarsystemscope.com/textures/', 'Solar System Scope') +
-    ' · ' +
-    link('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0')
-  )
+  if (getObj(id)?.reference) return credit(getObj(id).reference)
+  const [author, url, lic] = credits[id]
+  const by = link(url, author)
+  if (!lic) return by
+  if (lic === 'PD') return by + ' · PD'
+  const where =
+    lic === 'CC0'
+      ? 'publicdomain/zero/1.0'
+      : 'licenses/' + lic.split(' ')[1].toLowerCase() + '/' + lic.split(' ')[2]
+  return by + ' · ' + link('https://creativecommons.org/' + where + '/', lic)
 }
 function back(href, s) {
   return `<a href="#${href}" class="back">${icon('left', 16)}${s}</a>`
@@ -192,21 +192,14 @@ function back(href, s) {
 function objectPage(obj) {
   const o = entry(obj),
     id = o.id
-  let source = credits[id] ? credits[id][1] : nasa + id + '/'
+  let source = obj.au || ['sun', 'moon'].includes(id) ? nasa + id + '/' : credits[id]?.[1] || obj.url
   if (id === 'weic2323a')
     source = nasa + 'missions/webb/nasas-webb-finds-carbon-source-on-surface-of-jupiters-moon-europa/'
   const idx = atlas.indexOf(obj),
     next = atlas[(idx + 1) % atlas.length]
-  return `${back('atlas', t('天体图鉴', 'Atlas'))}<div class="split object"><div><button data-do="zoom" aria-label="${t('查看大图', 'View image')}" class="bigPhoto">${photo(id, o.name, true)}<span>${icon('up')}</span></button><div class="credits">${credit(id)}</div></div>
- <article><div class="kicker">${o.cat} / ${o.code}</div><h1>${o.name} ${mark(id)}</h1><div class="facts"><span>${o.where}</span><span>${o.distance}</span>${o.au ? `<span>${t('平均半径', 'Mean radius')} ${o.radius.toLocaleString('en-US')} km</span><span>${t('公转周期', 'Orbit')} ${o.days} ${t('天', 'days')}</span>` : ''}</div>
- <p class="lead">${o.lead}</p><p>${o.body}</p>${
-   o.more
-     ? `<h3>${t('再看深一点', 'A closer look')}</h3><p>${o.more}</p>`
-     : `<details lang="en"><summary>English · Full text</summary>${english[o.id]
-         .slice(-3)
-         .map((x) => `<p>${x}</p>`)
-         .join('')}</details>`
- }${link(obj.url || source, t('查阅原始资料', 'Source material'))}</article></div>
+  return `${back('atlas', t('天体图鉴', 'Atlas'))}<div class="split object"><div><button data-do="zoom" aria-label="${t('查看大图', 'View image')}" class="bigPhoto">${photo(id, o.name, true)}<span>${icon('up')}</span></button><div class="credits">${imageInfo(id)}${credit(id)}</div></div>
+ <article><div class="kicker">${o.cat} / ${o.code}</div><h1>${o.name} ${mark(id)}</h1><div class="facts"><span>${o.where}</span><span>${o.distance}</span>${o.au ? `<span>${t('平均半径', 'Mean radius')} ${o.radius.toLocaleString(lang)} km</span><span>${t('公转周期', 'Orbit')} ${o.days} ${t('天', 'days')}</span>` : ''}</div>
+ <p class="lead">${o.lead}</p><p>${o.body}</p><h3>${t('再看深一点', 'A closer look')}</h3><p>${o.more}</p>${link(obj.url || source, t('查阅原始资料', 'Source material'))}</article></div>
  ${fieldNotes(obj)}
  ${id === 'heic1501a' ? compare() : ''}${o.au ? planetScale(obj) : ''}
  <div class="nextRow">${jump('object/' + next.id, t('下一个天体 · ', 'Next · ') + entry(next).name)}</div>`
@@ -239,22 +232,21 @@ function moveTo(n) {
 function lessonPage(i) {
   const [pic, src, cn, eng] = lessons[i],
     [name, lead, body, more, q, a] = t(cn, eng)
-  return `<div class="reading">${back('learn', t('天文课堂', 'Astronomy Lab'))}<div class="kicker">${localize('LESSON')} / ${pad(i + 1)}</div><h1>${name}</h1><p class="lead">${lead}</p>${photo(pic, name, true)}<div class="credits">${credit(pic)}</div>
- <p>${body}</p><p>${more}</p>${
-   i < 7 && !['zh', 'en'].includes(lang)
-     ? `<details lang="en"><summary>English · Full text</summary>${eng
-         .slice(1)
-         .map((x) => `<p>${x}</p>`)
-         .join('')}</details>`
-     : ''
- }
+  return `<div class="reading">${back('learn', t('天文课堂', 'Astronomy Lab'))}<div class="kicker">${t('第 '+pad(i+1)+' 课','LESSON '+pad(i+1))}</div><h1>${name}</h1><p class="lead">${lead}</p>
+ <p>${t(...chapters[i])[0]}</p>
+ ${photo(pic, name, true)}<div class="credits">${imageInfo(pic)}${credit(pic)}</div>
+ <h2>${t('读懂观测证据', 'Read the evidence')}</h2>
+ <p>${body}</p><p>${t(...chapters[i])[1]}</p>
+ <h2>${t('检验你的推测', 'Test a prediction')}</h2>
+ <p>${i < 7 ? more : a}</p><p>${t(...chapters[i])[2]}</p>
+ ${modelPanel(i)}
  ${
    [3, 4].includes(i)
      ? `<div class="experiment"><label for="experiment">${i === 3 ? t('红移 z', 'Redshift z') : t('行星与恒星半径比', 'Planet to star radius ratio')}</label>
  <div id="demo" aria-hidden="true"></div><input id="experiment" type="range" min="${i === 3 ? 0 : 1}" max="${i === 3 ? 1000 : 25}" value="${i === 3 ? 100 : 10}"><output></output><div class="note">${i === 3 ? t('蓝线为发射时的波形，橙线为接收时的波形。颜色仅用于区分。', 'Blue shows the emitted wave. Orange shows the received wave. Colors are labels only.') : t('右图是示意光变曲线，横轴为时间，向下的幅度代表亮度下降。', 'Schematic light curve at right. Time runs left to right. A deeper dip means more light blocked.')}</div></div>`
      : ''
  }
- <details><summary>${q}</summary><p>${a}</p></details>${link(src, t('延伸阅读', 'Further reading'))}${i === 2 ? jump('object/heic1501a', t('对照两种波长', 'Compare wavelengths')) : ''}
+ ${i < 7 ? `<details><summary>${q}</summary><p>${a}</p></details>` : ''}${link(src, t('延伸阅读', 'Further reading'))}${i === 2 ? jump('object/heic1501a', t('对照两种波长', 'Compare wavelengths')) : ''}
  <h2>${t('关联图鉴', 'Atlas')}</h2>${cards(related[i].split(' ').map(getObj))}
  <div class="nextRow">${jump('lesson/' + ((i + 1) % lessons.length), t('下一课', 'Next lesson'))}</div></div>`
 }
@@ -303,9 +295,9 @@ function milestones() {
 function about() {
   return `<div class="reading">${title('关于本站', 'About Fly2Sun', t('给每一个抬头看星星的人。', 'For everyone who looks up at the stars.'))}
  <p>${t('个人维护的多语言天文读物。资料核对至 2026 年 12 月 21 日。距离取近似值，不同研究的测量结果可能略有差异。观星工具由浏览器本地计算，不能用于导航。语言与收藏只保存在当前浏览器。', 'An independently maintained multilingual astronomy site. Reviewed through 21 December 2026. Distances are approximate and may vary across studies. Sky calculations run locally and are unsuitable for navigation. Language and bookmarks stay in your browser.')}</p>
- <h2>${t('影像说明', 'Image credits')}</h2><p>${t('首页螺旋星系和黑洞为 AI 艺术想象图。行星、日月为纹理渲染，大小和颜色仅供示意。深空影像按原发布方署名，点击可查阅原图。图片经压缩，卡片有裁切。', 'The spiral and black hole covers are AI illustrations. Planets, Sun and Moon are rendered from texture maps. Colors and sizes are illustrative. Telescope images are compressed and cropped in previews. Select a credit to see its source.')}</p>
- <div class="sources">${credit('moon')}${Object.entries(credits)
-   .map(([id]) => `<p>${id} · ${credit(id)}</p>`)
+ <h2>${t('影像说明', 'Image credits')}</h2><p>${t('首页前两幅封面是艺术想象图。图鉴采用观测照片、拼接影像和数据图。显示色不一定是肉眼看到的颜色。图像已缩放并转换为 WebP，卡片可能裁切，来源和许可见下方。', 'The first two home covers are artistic illustrations. The atlas uses observations, mosaics and data maps. Colours may represent invisible wavelengths. Images are resized and converted to WebP. Cards may be cropped. Sources and licences appear below.')}</p>
+ <div class="sources">${Object.entries(credits)
+   .map(([id]) => `<p>${getObj(id) ? entry(getObj(id)).name : id} · ${credit(id)}</p>`)
    .join('')}</div>
  <h2>${t('数据与延伸阅读', 'Data & resources')}</h2><div class="sources">${Object.entries({
    'Natural Earth · world-atlas': 'licenses/world-atlas.txt',
@@ -322,7 +314,28 @@ function about() {
    'NASA · Skywatching': sources.sky,
    'GitHub · Miki-Hunter': 'https://github.com/Miki-Hunter',
  })
-   .map(([name, url]) => `<p>${link(url, name)}</p>`)
+   .map(
+     ([name, url]) =>
+       `<p>${link(
+         url,
+         name
+           .split(' · ')
+           .map((v) =>
+             ['Sidereal time', 'Star catalog license', 'Solar viewing safety', 'Skywatching'].includes(v)
+               ? t(
+                   {
+                     'Sidereal time': '恒星时',
+                     'Star catalog license': '星表许可',
+                     'Solar viewing safety': '太阳观测安全',
+                     Skywatching: '观星',
+                   }[v],
+                   v,
+                 )
+               : v,
+           )
+           .join(' · '),
+       )}</p>`,
+   )
    .join('')}</div></div>`
 }
 const panel = $('#panel')
@@ -345,10 +358,15 @@ function results() {
   ])
   if (dialogMode === 'search') {
     lessons.forEach(([img, , cn, eng], i) =>
-      options.push([t(cn, eng)[0], t('课堂', 'Learn'), 'lesson/' + i, cn.concat(eng).join(' ')]),
+      options.push([
+        t(cn, eng)[0],
+        t('课堂', 'Learn'),
+        'lesson/' + i,
+        cn.concat(eng, t(cn, eng), t(...chapters[i])).join(' '),
+      ]),
     )
     events.forEach(([date, a, b, c, d, url]) =>
-      options.push([t(a, b), date, url, [date, a, b, c, d].join(' ')]),
+      options.push([t(a, b), date, url, [date, a, b, c, d, t(c, d)].join(' ')]),
     )
     for (const [k, v] of Object.entries(nav)) options.push([t(...v), 'Fly2Sun', k, v.join(' ')])
   }
@@ -432,6 +450,7 @@ function toggleAudio() {
   $('.audio').outerHTML = sound()
 }
 function render(keep = false) {
+  stopGames()
   destroyGuest()
   hidePanel()
   let hash
@@ -489,6 +508,7 @@ function render(keep = false) {
     $('[data-do="near"]').disabled = !stop
     $('[data-do="far"]').disabled = stop === journey.length - 1
   }
+  if (page === 'lesson') initModel(+param)
   if ($('#experiment')) experiment()
   if (!keep) {
     if (hash === 'object/heic1501a/compare') $('#compare').scrollIntoView()

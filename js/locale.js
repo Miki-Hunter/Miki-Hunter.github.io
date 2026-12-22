@@ -24,8 +24,11 @@ function localize(value) {
   const i = Object.keys(languages).indexOf(lang) - 2
   let options = phrases.get(value)
   if (!options && value.startsWith('LESSON ')) return localize('LESSON') + value.slice(6)
-  if (!options && value.length > 24) options = phrases.get(value.slice(0, 24))
-  return options?.[i] || value
+  if (!options && value.startsWith('Scale · ')) return localize('Scale') + value.slice(5)
+
+  if (/^\d+(?:\.\d+)?(?: AU)?$/.test(value)) return value
+  if (!options?.[i]) throw new Error('Missing ' + lang + ' translation for ' + value)
+  return options[i]
 }
 addWords(`
 Home|ホーム|홈|Accueil|Inicio|Start

@@ -79,7 +79,7 @@ function skyPage() {
  <h2>${t('2026 年 12 月观星笔记', 'December 2026 field notes')}</h2>
  <p>${t('北半球中纬度的冬夜，找出猎户座腰带的三颗星。向东南延长，找到明亮的天狼星，它和偏红的参宿四、南河三组成冬季大三角。切换到北京 12 月 21 日 22 时，试着在星图上连出三角形。', 'At mid-northern latitudes, follow Orion’s belt southeast to Sirius. Join it to reddish Betelgeuse and Procyon to outline the Winter Triangle. Try Beijing at 22:00 on December 21 and trace it on the chart.')}</p>
  <p>${t('双子座流星雨在 12 月 13 日至 14 日前后迎来极大期。看流星要给整个天空留出视野，无需望远镜。12 月 24 日北京时间 09:28 迎来满月，前后几晚的强月光会冲淡暗星云，适合转向亮星。', 'The Geminids peaked around December 13–14. Watch a wide area of sky without a telescope for meteors. Full Moon falls on December 24 at 01:28 UTC. Bright moonlight washes out faint nebulae, making bright stars a better target on nearby nights.')}</p>
- ${link(sources.sky, 'NASA · December 2026')} ${link('https://www.timeanddate.com/moon/phases/china/beijing?year=2026', t('月相表', 'Moon phases'))} ${link('https://stellarium-web.org/', 'Stellarium')}</div>`
+ ${link(sources.sky, 'NASA · 2026.12')} ${link('https://www.timeanddate.com/moon/phases/china/beijing?year=2026', t('月相表', 'Moon phases'))} ${link('https://stellarium-web.org/', 'Stellarium')}</div>`
   )
 }
 function initSky() {
@@ -129,7 +129,8 @@ function drawSky() {
     const north = sin(d) * cos(a) - cos(d) * cos(h) * sin(a),
       west = cos(d) * sin(h)
     const up = sin(d) * sin(a) + cos(d) * cos(h) * cos(a)
-    const k = (270 * Math.acos(Math.max(-1, Math.min(1, up)))) / (Math.PI / 2) / (Math.hypot(north, west) || 1)
+    const k =
+      (270 * Math.acos(Math.max(-1, Math.min(1, up)))) / (Math.PI / 2) / (Math.hypot(north, west) || 1)
     return [+(west * k).toFixed(2), +(-north * k).toFixed(2), up]
   }
   let html =
@@ -178,5 +179,5 @@ function drawSky() {
     'Waning crescent',
   ])[Math.round(phase * 8) % 8]
   $('#moon').textContent =
-    name + ' · ' + t('照亮约 ', '≈ ') + Math.round(50 - 50 * cos(phase * 2 * Math.PI)) + '%'
+    name + ' · ' + (en ? '≈ ' : '照亮约 ') + Math.round(50 - 50 * cos(phase * 2 * Math.PI)) + '%'
 }
