@@ -1,6 +1,46 @@
 .filmShelf {
   margin-bottom: clamp(46px, 5vw, 82px);
 }
+.filmShelf .sectionHead {
+  flex-wrap: wrap;
+}
+.filmShelf .sectionHead .link {
+  flex-shrink: 0;
+}
+.lessonScreenings {
+  margin: 0 0 26px;
+}
+.filmIndex .filmGrid {
+  margin: 30px 0 60px;
+  row-gap: 36px;
+}
+.filmIndex .filmCard {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 300px;
+  overflow-wrap: anywhere;
+}
+.filmNotes p.filmFormat {
+  color: var(--gold);
+  font-size: 14px;
+  margin: 10px 0 20px;
+}
+.filmNotes details p {
+  margin: 10px 0;
+}
+.filmNotes details .link {
+  display: inline;
+  font-size: inherit;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.filmNotes details .link svg {
+  display: inline;
+}
+@media (max-width: 480px) {
+  .filmShelf h2 small {
+    display: none;
+  }
+}
 .filmGrid,
 .filmQueue,
 .screening {

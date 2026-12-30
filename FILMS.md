@@ -68,6 +68,56 @@
 
 > Original instrumental orchestral space nocturne in a broad slow 6/8, 54 bpm, 30 seconds, the birth of stars within columns of interstellar dust. Profound and majestic, delicate star-like high notes over an enormous foundation, clear cinematic mix. Begin with dark low string choir of instruments and bass clarinet, slowly spaced distant celesta notes. At 8s an expressive solo cello starts a rising line. From 15s grow into full luminous strings, French horns and organ bass, opening into a major added-ninth harmony by 22s. A soft returning celesta note at 26s dissolves into the final chord through second 30. Entirely instrumental, no human voices or choir, no drums or narration.
 
+## 04–22 · 课堂短片分镜
+
+[完整片单](https://fly2sun.eu.org/#films) 按课堂顺序展示。片头的固定编号按制作顺序保留。第 01 支对应第一课，第 02、03 支为延伸阅读。下面各片从第 2 课起依次对应一节课。每片五段字幕给出观察问题、证据与解释，保留最后三秒用于收束和署名。播放器的影像说明逐项列出原始资料和作者。
+
+| 片号 | 镜头提示和原始资料 | 配乐 |
+| --- | --- | --- |
+| [04](https://fly2sun.eu.org/#films/spirals) | 从[涡状星系](https://esahubble.org/images/heic0506a/)的盘面进入粉红色恒星形成区。切至[幻影星系](https://esawebb.org/images/potm2208a/)的红外尘埃纹理，再拉回涡状星系与伴星系的相对位置。 | 轨道 |
+| [05](https://fly2sun.eu.org/#films/lifetime) | 按创生之柱、原恒星喷流、太阳、猫眼星云和蟹状星云切镜。用两种结局说明质量差异。每个镜头都标出新的对象。 | 行星 |
+| [06](https://fly2sun.eu.org/#films/spectrum) | 从韦布深场过渡到[NIRSpec 实测谱线](https://science.nasa.gov/asset/webb/webbs-first-deep-field-nirspec-msa-emission-spectra/)，向下扫过不同红移的光谱。波形示意独立演示波长加倍。 | 远方 |
+| [07](https://fly2sun.eu.org/#films/worlds) | 从 SDSS 中的红矮星切到[斯皮策的亮度测量与轨道模型](https://science.nasa.gov/photojournal/trappist-1-planetary-orbits-and-transits/)。用理想化凌日演示半径比如何改变曲线。 | 暗影 |
+| [08](https://fly2sun.eu.org/#films/mass) | 锁定[子弹星系团](https://chandra.harvard.edu/photo/2006/1e0657/more.html)，同一视场依次呈现可见光、X 射线气体和透镜推算的质量。这里要停稳，让观众找到错位。 | 黑洞 |
+| [09](https://fly2sun.eu.org/#films/echo) | 从深场回望普朗克卫星的微波全天图，再从局部温差回到星系。图中颜色代表温差，转场不表示局部一一对应。 | 星云 |
+| [10](https://fly2sun.eu.org/#films/rock) | 依次巡视水星撞击坑、金星云层、地球海洋和火星地表，最后统一地球半径尺度并排比较。 | 行星 |
+| [11](https://fly2sun.eu.org/#films/giants) | 使用[哈勃木星投影动画](https://science.nasa.gov/asset/hubble/rotation-of-jupiter/)，依次对照土星、天王星、海王星，再回到木星云带。 | 轨道 |
+| [12](https://fly2sun.eu.org/#films/rings) | 背光的土星环切至[卡西尼号穿越内隙的观测](https://science.nasa.gov/photojournal/cassinis-inside-out-rings-movie/)，用两圈对一圈的示意回到卡西尼缝。 | 远方 |
+| [13](https://fly2sun.eu.org/#films/belt) | 主带粒子分布示意、灶神星、[黎明号看到的谷神星自转](https://science.nasa.gov/photojournal/ceres-awaits-dawn/)与表面细节。轨道图中放大了颗粒。 | 余震 |
+| [14](https://fly2sun.eu.org/#films/kuiper) | 从海王星、冥王星冰原到[新视野号九次观测](https://science.nasa.gov/photojournal/pluto-and-charon-in-color-barycentric-view-animation/)。区分双星质心与绕日共振，圆轨道只演示周期比。 | 暗影 |
+| [15](https://fly2sun.eu.org/#films/oort) | 哈雷、恩克为短周期彗星的实拍例子。中段用冰体球壳和偏心轨道演示[奥尔特云假说](https://science.nasa.gov/solar-system/oort-cloud/)。 | 轨道 |
+| [16](https://fly2sun.eu.org/#films/aurora) | 太阳动力学天文台的极紫外观测，接三次空间站极光观测。拍摄日期不同，避免将某次耀斑和某次极光直接配对。 | 太阳 |
+| [17](https://fly2sun.eu.org/#films/lookback) | 从 DSCOVR 拍到的地月合影一路切至太阳、比邻星、仙女座和韦布深场，逐步增加光的旅行时间。 | 星云 |
+| [18](https://fly2sun.eu.org/#films/supernova) | 区分 SN 1994D、太阳型恒星抛出的外层和蟹状星云。放大[哈勃在蟹状星云中心拍到的运动](https://science.nasa.gov/image-detail/hs201637aanimatedgif/)。 | 余震 |
+| [19](https://fly2sun.eu.org/#films/transit) | 用[金星凌日的两种波段](https://science.nasa.gov/svs/venus-transit-2012-from-solar-dynamics-observatory/)寻找同一个黑点。换成地球半径后，理想曲线的深度约为 84 ppm。 | 行星 |
+| [20](https://fly2sun.eu.org/#films/retrograde) | 实拍火星引入，按平均公转周期绘制日心圆轨道、地心视线和黄经变化，再回到火星。时间零点为模型中的冲日。 | 轨道 |
+| [21](https://fly2sun.eu.org/#films/totality) | 交替展示 2017 年日食的地面照片和[轨道视角](https://science.nasa.gov/svs/sdos-view-of-the-august-21-solar-eclipse/)，留出日冕显现的时间。结尾给出[观测安全提醒](https://science.nasa.gov/eclipses/safety/)。 | 暗影 |
+| [22](https://fly2sun.eu.org/#films/bloodmoon) | 用 Joel Kowsky 在肯尼迪航天中心拍摄的 2022 年 11 月 8 日月食序列，从多次曝光合成图切到月面，再回到整条路径。 | 远方 |
+
+### 新增五段原创器乐的制作提示
+
+与首批三段配乐一起作为系列主题复用。不同影片分别选用不同主题，按片长做响度、淡入淡出和时长处理。统一要求为 30 秒的天文纪录片原创器乐，宽阔的立体声声场，无人声、无合唱、无旁白，最后几秒自然收束。
+
+**轨道**
+
+> Slow measured 62 bpm, awe and cosmic scale, great interlocking rings and orbits. Gravelly solo low cello rocking a fifth over a sustained low orchestral pedal, soft harp and bell overtones. At 9s pass into a rolling 6/8 with deep basses and velvet horns, moving brass swell broadens at 19s and resolves with a low timpani stroke at 25s.
+
+**暗影**
+
+> Solemn sense of revelation. 56 bpm, mysterious contrabassoon, brooding low basses, long bowed glass tones. From 8s build layers of broad sustained minor strings as an eclipse approaches, flare of round French horns near 18s, reveal luminous major harmony before 26s over a dark church organ pedal.
+
+**远方**
+
+> 65 bpm, grandeur and great distance. At once an immense warm brass and organ foundation in open fifths, with quiet repeating piano notes, swelling with long ascending strings around 10s, a broad unexpected harmonic shift at 19s then gently resolve on a deep minor chord at 26s.
+
+**行星**
+
+> A majestic planetary journey at 74 bpm. Deeply resonant slow string ostinato, clear spacious swells of bass trombones and French horns, a distant metallic shimmer. Change harmony at 6s, lift at 12s, thunderous but controlled bass drum beneath stately full strings at 21s, cadence at 26s.
+
+**余震**
+
+> The last minutes of a star, unsettling, dramatic and deep at 68 bpm. A low throbbing double bass and timpani heartbeat, building in waves under an ascending theme for violas, powerful brass and warm octave strings around 14s, wide late chord at 22s, soft glistening harp arpeggio over the final dark suspended chord.
+
 ## 维护
 
 - 影片使用 H.264、4:2:0 像素采样和双声道 AAC，索引在文件头。网站用浏览器原生播放器，只有打开短片才会创建视频元素。

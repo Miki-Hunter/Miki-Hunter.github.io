@@ -7,16 +7,69 @@ const modules = [...index.matchAll(/src="(js\/[\w-]+\.js)/g)]
   .filter((file) => file !== 'js/main.js')
   .map((file) => fs.readFileSync(file, 'utf8'))
   .join('\n;\n')
-const { films, languages, filmLanguages, filmSeries, filmTranscript, atlas, lessons } = vm.runInNewContext(
-  modules + '\n;({ films, languages, filmLanguages, filmSeries, filmTranscript, atlas, lessons })',
+const {
+  films,
+  languages,
+  filmLanguages,
+  filmSeries,
+  filmTranscript,
+  atlas,
+  lessons,
+  episodes,
+  observationLinks,
+  credits,
+} = vm.runInNewContext(
+  modules +
+    '\n;({ films, languages, filmLanguages, filmSeries, filmTranscript, atlas, lessons, episodes, observationLinks, credits })',
 )
 assert.deepEqual([...filmLanguages], Object.keys(languages))
+assert.deepEqual(
+  Array.from(episodes, (f) => f.lesson),
+  Array.from(lessons, (_, i) => i),
+)
+assert.equal(new Set(films.map((f) => f.id)).size, films.length)
+assert.equal(episodes.length, 20)
+assert.deepEqual(
+  Array.from(episodes, (f) => f.object),
+  [
+    'bh',
+    'heic0506a',
+    'heic1501a',
+    'redshift',
+    'trappist',
+    'dark',
+    'cmbfield',
+    'rocky',
+    'giants',
+    'rings',
+    'belt',
+    'kuiper',
+    'oort',
+    'wind',
+    'light',
+    'sn',
+    'transits',
+    'opposition',
+    'solarclipse',
+    'lunarclipse',
+  ],
+)
 const offline = {}
 for (const film of films) {
   const { id } = film
   assert.ok(atlas.some((item) => item.id === film.object))
   assert.ok(lessons[film.lesson])
-  for (const row of [filmSeries, filmTranscript, film.title, film.prompt, film.note]) {
+  if (film.assets) {
+    assert.ok(film.assets.length)
+    for (const id of film.assets) assert.ok(credits[id] || observationLinks[id], id)
+  } else assert.ok(film.prompt && film.credit && film.source)
+  for (const row of [
+    filmSeries,
+    filmTranscript,
+    film.title,
+    film.note,
+    ...(film.prompt ? [film.prompt] : []),
+  ]) {
     assert.equal(row.length, filmLanguages.length)
     assert.ok(row.every((s) => s && s.trim()))
   }

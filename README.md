@@ -5,7 +5,7 @@
 面向公众的多语言天文站。首页可切换四幅场景，播放由 Web Audio 实时合成的环境音。音乐默认关闭，离开首页停止。访客可用方向键切换场景，按 `/` 搜索，按 Esc 关闭弹窗。语言和图鉴收藏只写入当前浏览器的 localStorage。
 
 - [宇宙漫游](https://fly2sun.eu.org/#trip) 按回望时间探索十站，间距不按比例。
-- [星海短片](https://fly2sun.eu.org/#films/umbra) 每集 30 秒，附七语字幕、分镜跳转、相关课堂和图鉴。见[制作提示词与影像来源](FILMS.md)。
+- [星海短片](https://fly2sun.eu.org/#films) 覆盖 20 节课堂，另有 2 支延伸短片。每集 30 秒，附七语字幕、分镜跳转、相关课堂和图鉴。见[制作提示词与影像来源](FILMS.md)。
 - [天体图鉴](https://fly2sun.eu.org/#atlas) 收录 76 个天体、区域和物理主题，包含行星半径对照和[创生之柱双波段对比](https://fly2sun.eu.org/#object/heic1501a/compare)。
 - [天文课堂](https://fly2sun.eu.org/#learn) 共 20 课，含 18 个数值模型和 2 个交互演示。
 - [探索历程](https://fly2sun.eu.org/#history) 收录 26 个探索节点。

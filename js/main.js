@@ -453,6 +453,7 @@ function toggleAudio() {
   $('.audio').outerHTML = sound()
 }
 function render(keep = false) {
+  filmObserver?.disconnect()
   const playing = $('.cinema video')
   const resume = playing && keep && {
     time: playing.currentTime, volume: playing.volume, rate: playing.playbackRate,
@@ -489,6 +490,7 @@ function render(keep = false) {
         'Astronomy Lab',
         t('从一个好奇的问题开始，动手试一试。', 'Begin with a question. Put an idea to the test.'),
       ) +
+      jump('films',filmLabel(filmSeries) + ' · ' + films.length,'link lessonScreenings') +
       '<div class="tabs">' +
       Object.entries(categories)
         .filter(([c]) => c !== '太阳系')
@@ -512,7 +514,8 @@ function render(keep = false) {
   document.title =
     'Fly2Sun · ' + (page === 'home' ? t('奔赴星海', 'Into the Cosmos') : $('#main h1').textContent)
   if (page === 'sky') initSky()
-  if (page === 'films') initFilm(resume)
+  if (page === 'films' && $('.cinema video')) initFilm(resume)
+  if (page === 'films' && $('.filmIndex')) initFilmIndex()
   requestedFilm = ''
   if (page === 'games') initGames()
   if (page === 'guest') initGuest()
