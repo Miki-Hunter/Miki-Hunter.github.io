@@ -5,6 +5,7 @@
 面向公众的多语言天文站。首页可切换四幅场景，播放由 Web Audio 实时合成的环境音。音乐默认关闭，离开首页停止。访客可用方向键切换场景，按 `/` 搜索，按 Esc 关闭弹窗。语言和图鉴收藏只写入当前浏览器的 localStorage。
 
 - [宇宙漫游](https://fly2sun.eu.org/#trip) 按回望时间探索十站，间距不按比例。
+- [星海短片](https://fly2sun.eu.org/#films/umbra) 每集 30 秒，附七语字幕、分镜跳转、相关课堂和图鉴。见[制作提示词与影像来源](FILMS.md)。
 - [天体图鉴](https://fly2sun.eu.org/#atlas) 收录 76 个天体、区域和物理主题，包含行星半径对照和[创生之柱双波段对比](https://fly2sun.eu.org/#object/heic1501a/compare)。
 - [天文课堂](https://fly2sun.eu.org/#learn) 共 20 课，含 18 个数值模型和 2 个交互演示。
 - [探索历程](https://fly2sun.eu.org/#history) 收录 26 个探索节点。
@@ -31,6 +32,7 @@ GitHub Pages 使用 main 分支根目录。保留 `CNAME` 与 `.nojekyll`。提�
 | js/mission.js、js/games.js | 共享的固定步长模拟器和浏览器界面。执行 node tests/mission.cjs 和 node tests/guest.mjs。 |
 | js/credits.js、js/photos.js | 观测图署名和原始链接。新的望远镜影像请保留发布机构要求的完整署名。 |
 | js/sky.js | 城市与时区、天空投影、亮星名、月相和当月观星笔记。 |
+| js/films.js、css/films.css、films/ | 短片索引、样式、海报、视频和字幕。改动字幕后运行 node tests/films.cjs --sync，再运行 node tests/films.cjs。 |
 | js/stars.js | 仅在星图页按需加载的精简星表与连线。 |
 | js/main.js | 路由、多语言界面、交互、搜索、页脚及关于页的资料日期。 |
 | css/style.css | 主题、横竖屏、减少动态效果偏好及多语言排版。 |

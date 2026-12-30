@@ -131,6 +131,7 @@ function home() {
  <div class="heroBar"><div class="controls">${btn('left', 'prev', t('上一幅', 'Previous slide'), 'round')}${btn('right', 'next', t('下一幅', 'Next slide'), 'round')}<span id="index">${pad(slide + 1)}</span><div class="meter"><b style="width:${25 * (slide + 1)}%"></b></div><span class="dim">04</span></div><div id="credit" aria-live="polite">${heroLabel()}</div>${sound()}</div>
  </div></section>
  <div class="wrap home">
+ ${filmShelf()}
  ${section('天体图鉴', 'Celestial Atlas', 'atlas')}${cards([deep[0], deep[1], getObj('saturn'), deep[2]])}
  <a class="pair" href="#object/heic1501a/compare"><div><div class="kicker">${icon('star', 18)} ${t('波段实验室', 'WAVELENGTH LAB')}</div><h2>${t('穿过尘埃，看见创生之柱', 'Through the Pillars of Creation')}</h2><p>${t('移动分界线，看看哈勃在可见光和近红外下拍到了什么。', 'Slide between Hubble’s visible and near-infrared views of the same pillars.')}</p><span class="link">${t('对照两种波长', 'Compare wavelengths')} ${icon('arrow', 18)}</span></div><div class="pairImg">${photo('heic1501b')}<div>${photo('heic1501a')}</div></div></a>
  ${section('天文课堂', 'Astronomy Lab', 'learn')}${articles(3)}
@@ -200,6 +201,7 @@ function objectPage(obj) {
   return `${back('atlas', t('天体图鉴', 'Atlas'))}<div class="split object"><div><button data-do="zoom" aria-label="${t('查看大图', 'View image')}" class="bigPhoto">${photo(id, o.name, true)}<span>${icon('up')}</span></button><div class="credits">${imageInfo(id)}${credit(id)}</div></div>
  <article><div class="kicker">${o.cat} / ${o.code}</div><h1>${o.name} ${mark(id)}</h1><div class="facts"><span>${o.where}</span><span>${o.distance}</span>${o.au ? `<span>${t('平均半径', 'Mean radius')} ${o.radius.toLocaleString(lang)} km</span><span>${t('公转周期', 'Orbit')} ${o.days} ${t('天', 'days')}</span>` : ''}</div>
  <p class="lead">${o.lead}</p><p>${o.body}</p><h3>${t('再看深一点', 'A closer look')}</h3><p>${o.more}</p>${link(obj.url || source, t('查阅原始资料', 'Source material'))}</article></div>
+ ${relatedFilm('object', id)}
  ${fieldNotes(obj)}
  ${id === 'heic1501a' ? compare() : ''}${o.au ? planetScale(obj) : ''}
  <div class="nextRow">${jump('object/' + next.id, t('下一个天体 · ', 'Next · ') + entry(next).name)}</div>`
@@ -234,6 +236,7 @@ function lessonPage(i) {
     [name, lead, body, more, q, a] = t(cn, eng)
   return `<div class="reading">${back('learn', t('天文课堂', 'Astronomy Lab'))}<div class="kicker">${t('第 '+pad(i+1)+' 课','LESSON '+pad(i+1))}</div><h1>${name}</h1><p class="lead">${lead}</p>
  <p>${t(...chapters[i])[0]}</p>
+ ${relatedFilm('lesson', i)}
  ${photo(pic, name, true)}<div class="credits">${imageInfo(pic)}${credit(pic)}</div>
  <h2>${t('读懂观测证据', 'Read the evidence')}</h2>
  <p>${body}</p><p>${t(...chapters[i])[1]}</p>
@@ -450,6 +453,12 @@ function toggleAudio() {
   $('.audio').outerHTML = sound()
 }
 function render(keep = false) {
+  const playing = $('.cinema video')
+  const resume = playing && keep && {
+    time: playing.currentTime, volume: playing.volume, rate: playing.playbackRate,
+    muted: playing.muted, playing: !playing.paused,
+  }
+  if (playing) playing.pause()
   stopGames()
   destroyGuest()
   hidePanel()
@@ -460,7 +469,7 @@ function render(keep = false) {
     hash = 'home'
   }
   let [page, param] = hash.split('/')
-  if (!['object', 'lesson', 'about', ...Object.keys(nav)].includes(page)) page = 'home'
+  if (!['object', 'lesson', 'about', 'films', ...Object.keys(nav)].includes(page)) page = 'home'
   if (page === 'object' && !getObj(param)) page = 'atlas'
   if (page === 'lesson' && !lessons[Number(param)]) page = 'learn'
   if (page !== 'home' && audioCtx) {
@@ -470,6 +479,7 @@ function render(keep = false) {
   route = page
   const pages = {
     home,
+    films: () => filmPage(param),
     atlas: () => gallery(param),
     trip: travel,
     object: () => objectPage(getObj(param)),
@@ -502,6 +512,8 @@ function render(keep = false) {
   document.title =
     'Fly2Sun · ' + (page === 'home' ? t('奔赴星海', 'Into the Cosmos') : $('#main h1').textContent)
   if (page === 'sky') initSky()
+  if (page === 'films') initFilm(resume)
+  requestedFilm = ''
   if (page === 'games') initGames()
   if (page === 'guest') initGuest()
   if (page === 'trip') {
@@ -525,6 +537,8 @@ document.addEventListener('click', (e) => {
     return
   }
   if (target.tagName === 'A') {
+    if (target.dataset.film && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey)
+      requestedFilm = target.dataset.film
     if (panel.contains(target)) hidePanel()
     if (target.getAttribute('href') === location.hash) window.scrollTo(0, 0)
     return
